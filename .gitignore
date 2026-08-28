@@ -1,0 +1,9 @@
+# Extracted proprietary AppImage contents -- never commit
+squashfs-root/
+
+# Build artifacts
+*.o
+*.d
+src/gui/moc_*.cpp
+evildojo-tmog
+run-tests

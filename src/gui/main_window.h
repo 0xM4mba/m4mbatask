@@ -1,0 +1,35 @@
+#ifndef EVILDOJO_TMOG_GUI_MAIN_WINDOW_H
+#define EVILDOJO_TMOG_GUI_MAIN_WINDOW_H
+
+#include <QMainWindow>
+
+class QLabel;
+class QListWidget;
+class QStackedWidget;
+
+namespace tmog_gui {
+
+class Sampler;
+
+class MainWindow : public QMainWindow {
+    Q_OBJECT
+
+public:
+    // smoke_ticks > 0: quit automatically after that many samples.
+    explicit MainWindow(int smoke_ticks = 0, QWidget* parent = 0);
+
+private slots:
+    void on_sampled();
+
+private:
+    Sampler* sampler_;
+    QListWidget* nav_;
+    QStackedWidget* pages_;
+    QLabel* status_;
+    int smoke_ticks_;
+    int ticks_seen_;
+};
+
+} // namespace tmog_gui
+
+#endif
