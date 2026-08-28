@@ -7,3 +7,4 @@ squashfs-root/
 src/gui/moc_*.cpp
 evildojo-tmog
 run-tests
+summary.webp

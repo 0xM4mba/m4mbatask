@@ -64,4 +64,15 @@ double cpu_percent(const CpuTimes& prev, const CpuTimes& cur) {
                  / static_cast<double>(cur_total - prev_total);
 }
 
+double cpu_kernel_percent(const CpuTimes& prev, const CpuTimes& cur) {
+    unsigned long long prev_total = prev.total(), cur_total = cur.total();
+    if (cur_total <= prev_total)
+        return 0.0;
+    unsigned long long prev_k = prev.system + prev.irq + prev.softirq;
+    unsigned long long cur_k = cur.system + cur.irq + cur.softirq;
+    unsigned long long k_delta = cur_k > prev_k ? cur_k - prev_k : 0;
+    return 100.0 * static_cast<double>(k_delta)
+                 / static_cast<double>(cur_total - prev_total);
+}
+
 } // namespace tmog

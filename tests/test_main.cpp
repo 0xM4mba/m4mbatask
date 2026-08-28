@@ -23,6 +23,7 @@ void run_tests_history();
 void run_tests_actions();
 void run_tests_arcstats();
 void run_tests_settings();
+void run_tests_gpu();
 
 int main() {
     run_tests_proc_stat();
@@ -42,6 +43,7 @@ int main() {
     run_tests_actions();
     run_tests_arcstats();
     run_tests_settings();
+    run_tests_gpu();
 
     if (g_fails == 0) {
         std::printf("OK: %d checks passed\n", g_checks);

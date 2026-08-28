@@ -38,6 +38,10 @@ CpuSample read_proc_stat();
 // 0.0 when time has not advanced (guards the first sample and div-by-zero).
 double cpu_percent(const CpuTimes& prev, const CpuTimes& cur);
 
+// Kernel share [0,100] of the same interval: system + irq + softirq.
+// Same zero-delta and backwards guards as cpu_percent.
+double cpu_kernel_percent(const CpuTimes& prev, const CpuTimes& cur);
+
 } // namespace tmog
 
 #endif

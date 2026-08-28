@@ -8,6 +8,7 @@
 #include "core/battery.h"
 #include "core/cpuinfo.h"
 #include "core/diskstats.h"
+#include "core/gpu.h"
 #include "core/hwmon.h"
 #include "core/loadavg.h"
 #include "core/meminfo.h"
@@ -271,6 +272,14 @@ int self_test() {
         t.warn("rapl", "no readable powercap zones (needs root?)");
     else
         t.ok("rapl", "%zu zones", rapl.size());
+
+    tmog::Nvml nvml;
+    tmog::GpuSample gpu = nvml.read();
+    if (!gpu.ok)
+        t.warn("gpu", "NVML unavailable (no nvidia driver?)");
+    else
+        t.ok("gpu", "%s, %.0f%% busy, %.0f W", gpu.name.c_str(),
+             gpu.busy_pct, gpu.power_w);
 
     std::vector<tmog::SocketEntry> socks = tmog::read_socket_tables();
     if (socks.empty())

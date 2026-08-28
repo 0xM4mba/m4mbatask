@@ -36,11 +36,13 @@ ALL_OBJS := $(CORE_OBJS) $(MAIN_OBJ) $(GUI_OBJS) $(TEST_OBJS)
 
 all: $(BIN)
 
+# -ldl: core/gpu.cpp dlopens libnvidia-ml at runtime (folded into libc
+# since glibc 2.34, but the explicit flag keeps older toolchains working)
 $(BIN): $(MAIN_OBJ) $(CORE_OBJS) $(GUI_OBJS)
-	$(CXX) $(CXXFLAGS) -o $@ $^ $(QT_LIBS)
+	$(CXX) $(CXXFLAGS) -o $@ $^ $(QT_LIBS) -ldl
 
 $(TESTBIN): $(TEST_OBJS) $(CORE_OBJS)
-	$(CXX) $(CXXFLAGS) -o $@ $^
+	$(CXX) $(CXXFLAGS) -o $@ $^ -ldl
 
 # gui translation units (and generated moc files) need the Qt flags
 src/gui/%.o: src/gui/%.cpp
