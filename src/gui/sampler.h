@@ -9,6 +9,7 @@
 #include "core/loadavg.h"
 #include "core/meminfo.h"
 #include "core/netdev.h"
+#include "core/pressure.h"
 #include "core/process.h"
 #include "core/process_table.h"
 #include "core/proc_stat.h"
@@ -71,6 +72,8 @@ public:
     tmog::CpuFreq cpufreq;
     tmog::ArcStats arc;
     tmog::MemInfo mem;
+    tmog::MemComposition mem_comp; // from the raw meminfo, ARC carved out
+    tmog::Pressure psi_mem;
     tmog::LoadAvg load;
     tmog::Uptime uptime;
     double cpu_total_pct;

@@ -8,6 +8,7 @@ class QLabel;
 namespace tmog_gui {
 
 class GraphWidget;
+class MemBar; // stacked composition bar, defined in memory_page.cpp
 class Sampler;
 
 class MemoryPage : public QWidget {
@@ -23,7 +24,10 @@ private:
     Sampler* sampler_;
     QLabel* header_;
     GraphWidget* graph_;
+    MemBar* bar_;
+    QLabel* legend_;
     QLabel* detail_;
+    QLabel* psi_;
 };
 
 } // namespace tmog_gui

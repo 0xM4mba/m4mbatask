@@ -138,7 +138,10 @@ stay green at every checkbox. Live-system checks live behind
 - [x] CPU page v1: aggregate + per-logical-core grid, model/topology
       header, freq/governor/load footer (uptime lives in the status bar)
 - [x] Memory page v1: in-use graph + available/cached/buffers/swap readout
-- [ ] Memory page v2: composition breakdown + PSI pressure display
+- [x] Memory page v2 (2026-08-28): stacked composition bar (in use / zfs
+      arc / cached / buffers / free; core `mem_composition()` over the
+      RAW meminfo with ARC carved out of used, clamped, unit-tested) +
+      legend, and memory PSI some/full avg10/60/300 line
 - [x] Disk page (2026-08-28): per-physical-disk dual-trace graphs (read
       green / write amber, autoscaled), model/kind/capacity title, live
       rates + busy%. loop/ram/zram/zd* (zvols) filtered out. Device list

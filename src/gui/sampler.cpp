@@ -77,7 +77,10 @@ void Sampler::tick() {
     std::vector<tmog::ProcessInfo> procs = tmog::read_all_processes();
     mem = tmog::read_meminfo();
     arc = tmog::read_arcstats();
+    // composition wants the raw numbers; the fold below rewrites them
+    mem_comp = tmog::mem_composition(mem, arc.ok ? arc.size_bytes / 1024 : 0);
     tmog::apply_zfs_arc(mem, arc);
+    psi_mem = tmog::read_pressure("memory");
     load = tmog::read_loadavg();
     uptime = tmog::read_uptime();
     cpufreq = tmog::read_cpufreq();

@@ -63,4 +63,21 @@ double mem_used_pct(const MemInfo& m) {
                  / static_cast<double>(m.total_kib);
 }
 
+MemComposition mem_composition(const MemInfo& raw, unsigned long long arc_kib) {
+    MemComposition c;
+    if (!raw.ok)
+        return c;
+    c.ok = true;
+    c.free_kib = raw.free_kib;
+    c.buffers_kib = raw.buffers_kib;
+    c.cached_kib = raw.cached_kib;
+    unsigned long long accounted =
+        raw.free_kib + raw.buffers_kib + raw.cached_kib;
+    unsigned long long used_raw =
+        raw.total_kib > accounted ? raw.total_kib - accounted : 0;
+    c.arc_kib = arc_kib < used_raw ? arc_kib : used_raw;
+    c.used_kib = used_raw - c.arc_kib;
+    return c;
+}
+
 } // namespace tmog

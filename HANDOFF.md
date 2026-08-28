@@ -37,17 +37,15 @@ explains what/why, end with the Claude Co-Authored-By line.
 
 ## NEXT — in this order (remaining PLAN.md items)
 
-1. **Memory v2**: PSI pressure display (collector exists: `read_pressure`)
-   + composition breakdown.
-2. **Theme engine**: six palettes — Dark (current default), Green/Amber/
+1. **Theme engine**: six palettes — Dark (current default), Green/Amber/
    Blue phosphor, Mono, Light. `Theme` struct in `src/gui/theme.h`; all
    custom painting already reads `theme()`, so: make the current theme
    switchable, re-apply QPalette+stylesheet on switch, add a UI control.
-3. **Settings persistence**: plain key=value in
+2. **Settings persistence**: plain key=value in
    `~/.config/evildojo-tmog/`; parser lives in core with a round-trip
    unit test. Persist: theme, refresh rate, sort column/direction.
-4. **Refresh-rate control**: 0.5/1/2 s (Sampler::start interval).
-5. **Phase 5**: valgrind leak pass + startup time, README with build
+3. **Refresh-rate control**: 0.5/1/2 s (Sampler::start interval).
+4. **Phase 5**: valgrind leak pass + startup time, README with build
    instructions, optional .desktop + own icon.
    Stretch (only if asked): battery/RAPL page, popout graphs,
    always-on-top, ncurses frontend.
