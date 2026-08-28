@@ -6,14 +6,15 @@ anything those files already record.
 
 ## Where things stand (2026-08-28)
 
-Phases 0–3 DONE, Phase 4 nearly done. 431 unit checks green, build
-warning-free.
+ALL non-stretch phases (0–5) DONE — v0.1.0. 464 unit checks green,
+build warning-free, valgrind clean (see PLAN.md phase 5).
 
 Working app: `./evildojo-tmog` = Qt 5.15 Widgets GUI, seven pages (CPU,
 Memory, Disks, Network, Thermals, Processes, System), 1 Hz sampler,
 right-click process actions (End task / Force kill / Suspend / Resume /
 priority ladder / copy cmdline), Tree + Follow toggles on the process
-list. CLI: `--snapshot` (terminal dashboard),
+list, View menu (six themes, 0.5/1/2 s refresh), settings persisted to
+~/.config/evildojo-tmog/. CLI: `--snapshot` (terminal dashboard),
 `--self-test` (all collectors live), `--smoke-gui` (offscreen check),
 `--version`.
 
