@@ -72,6 +72,13 @@ optional — do only if the user asks:
 - i5-12400 = 6 cores / 12 threads (correct; label reads cores-first on
   purpose — user once misread it). Services/Users pages: intentionally
   skipped, no libsystemd/D-Bus.
+- Summary-page per-panel accents (CPU green, Clock red, Temp yellow,
+  GPU blue, Memory magenta, Energy yellow, Thermals orange) are FIXED
+  by design — TMOG's signature — do not wire them to the theme.
+- NVML is dlopen("libnvidia-ml.so.1") at runtime ONLY; never add a
+  link-time nvidia dependency (absent driver must degrade to ok=false).
+- `summary.webp` (tmog.org hero screenshot, Dave's asset) stays
+  local-only and gitignored — never commit it.
 
 ## Known limitations (accepted, in PLAN)
 
@@ -79,4 +86,10 @@ optional — do only if the user asks:
 - Graph scaling math is inline in `GraphWidget::paintEvent`; extract to
   a testable model only when it grows (hover, axes).
 - Battery/RAPL unreadable unprivileged on this box → those show as
-  self-test warnings, not failures.
+  self-test warnings, not failures. Summary Energy panel shows NVML
+  GPU draw instead, with a "needs root" note when nothing is readable.
+- Summary scales are deliberately fixed, no autoscale: temp axis and
+  thermal strips 0–110 °C, energy strip vs GPU power limit (250 W
+  fallback), network strip vs a rolling session peak.
+- Settings/Colors dialogs verified built + rendered; user has not yet
+  confirmed click-through on a live session (2026-08-28).

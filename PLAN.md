@@ -157,7 +157,8 @@ stay green at every checkbox. Live-system checks live behind
 - [x] System page (2026-08-28): hostname, distro, kernel/arch, CPU,
       memory total, boot time, live uptime/load/task count
 - [x] Theme engine (2026-08-28): six palettes (Dark default, Green/Amber/
-      Blue phosphor, Mono, Light) switchable at runtime via View → Theme;
+      Blue phosphor, Mono, Light) switchable at runtime (was View →
+      Theme; phase 6 moved this to the sidebar Colors button);
       stylesheet generated from the Theme struct, muted labels restyle
       through a [muted] property, graphs' secondary trace + ARC segment
       moved to theme().accent2; --smoke-gui applies all six palettes
@@ -167,9 +168,10 @@ stay green at every checkbox. Live-system checks live behind
       int-fallback + exact round-trip + file round-trip tests. GUI
       app_settings() singleton saves on every change. Persisted: theme,
       refresh_ms, proc sort key/direction, tree, follow
-- [x] Refresh-rate control (2026-08-28): View → Refresh rate 0.5/1/2 s,
-      live via Sampler::set_interval (rate math is wall-clock based so
-      any cadence stays correct), persisted as refresh_ms
+- [x] Refresh-rate control (2026-08-28): 0.5/1/2 s (was View → Refresh
+      rate; phase 6 moved this into the sidebar Settings dialog), live
+      via Sampler::set_interval (rate math is wall-clock based so any
+      cadence stays correct), persisted as refresh_ms
 - [ ] Popout graph windows (stretch)
 - [ ] Always-on-top toggle (stretch)
 
