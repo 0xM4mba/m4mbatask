@@ -6,6 +6,7 @@
 
 #include <QGridLayout>
 #include <QLabel>
+#include <QVariant>
 #include <QVBoxLayout>
 
 namespace tmog_gui {
@@ -34,7 +35,7 @@ CpuPage::CpuPage(Sampler* sampler, QWidget* parent)
     layout->addLayout(core_grid_);
 
     detail_ = new QLabel(this);
-    detail_->setStyleSheet("color: #7f9a7f;");
+    detail_->setProperty("muted", true);
     layout->addWidget(detail_);
     layout->addStretch(1);
 

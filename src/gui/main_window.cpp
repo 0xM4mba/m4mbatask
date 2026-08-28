@@ -11,10 +11,13 @@
 #include "gui/theme.h"
 #include "gui/thermals_page.h"
 
+#include <QActionGroup>
 #include <QApplication>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QListWidget>
+#include <QMenu>
+#include <QMenuBar>
 #include <QStackedWidget>
 #include <QStatusBar>
 
@@ -26,6 +29,19 @@ MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
     : QMainWindow(parent), smoke_ticks_(smoke_ticks), ticks_seen_(0) {
     setWindowTitle("evildojo-tmog");
     resize(1100, 720);
+
+    QMenu* view = menuBar()->addMenu("&View");
+    QMenu* themes = view->addMenu("&Theme");
+    QActionGroup* group = new QActionGroup(this);
+    group->setExclusive(true);
+    for (int i = 0; i < THEME_COUNT; ++i) {
+        QAction* a = themes->addAction(theme_name(static_cast<ThemeId>(i)));
+        a->setCheckable(true);
+        a->setActionGroup(group);
+        a->setChecked(i == current_theme());
+        connect(a, &QAction::triggered, this,
+                [i]() { set_theme(static_cast<ThemeId>(i), *qApp); });
+    }
 
     sampler_ = new Sampler(this);
 
@@ -83,13 +99,19 @@ void MainWindow::on_sampled() {
     }
     status_->setText(s);
 
-    if (smoke_ticks_ > 0 && ++ticks_seen_ >= smoke_ticks_)
-        QApplication::quit();
+    if (smoke_ticks_ > 0) {
+        ++ticks_seen_;
+        if (ticks_seen_ == 1) // every palette must survive a full restyle
+            for (int i = 0; i < THEME_COUNT; ++i)
+                set_theme(static_cast<ThemeId>(i), *qApp);
+        if (ticks_seen_ >= smoke_ticks_)
+            QApplication::quit();
+    }
 }
 
 int run(int& argc, char** argv, bool smoke) {
     QApplication app(argc, argv);
-    apply_dark_theme(app);
+    apply_theme(app);
     MainWindow window(smoke ? 3 : 0);
     window.show();
     int rc = app.exec();

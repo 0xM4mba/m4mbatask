@@ -6,6 +6,7 @@
 #include <QGridLayout>
 #include <QLabel>
 #include <QScrollArea>
+#include <QVariant>
 #include <QVBoxLayout>
 
 namespace tmog_gui {
@@ -69,7 +70,7 @@ void ThermalsPage::build_rows() {
         QLabel* chip = new QLabel(
             s[i].chip == last_chip ? "" : QString::fromStdString(s[i].chip),
             this);
-        chip->setStyleSheet("color: #7f9a7f;");
+        chip->setProperty("muted", true);
         last_chip = s[i].chip;
         QLabel* label = new QLabel(QString::fromStdString(s[i].label), this);
         QLabel* value = new QLabel(this);

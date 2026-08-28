@@ -7,6 +7,7 @@
 #include <QDateTime>
 #include <QGridLayout>
 #include <QLabel>
+#include <QVariant>
 #include <QVBoxLayout>
 
 namespace tmog_gui {
@@ -15,7 +16,7 @@ namespace {
 
 QLabel* key_label(const QString& text, QWidget* parent) {
     QLabel* l = new QLabel(text, parent);
-    l->setStyleSheet("color: #7f9a7f;");
+    l->setProperty("muted", true);
     return l;
 }
 

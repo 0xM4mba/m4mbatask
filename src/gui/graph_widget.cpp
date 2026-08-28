@@ -129,8 +129,7 @@ void GraphWidget::paintEvent(QPaintEvent*) {
         max_val *= 1.05; // headroom so peaks are not clipped flat
     }
 
-    const QColor secondary(0xd0, 0xa0, 0x35); // amber: write / tx
-    draw_series(p, r, history2_, secondary, max_val, true);
+    draw_series(p, r, history2_, t.accent2, max_val, true); // write / tx
     draw_series(p, r, history_, t.accent, max_val, true);
 
     if (show_value_ && history_ && !history_->empty()) {

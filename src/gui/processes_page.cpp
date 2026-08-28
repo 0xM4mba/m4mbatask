@@ -78,7 +78,7 @@ ProcessesPage::ProcessesPage(Sampler* sampler, QWidget* parent)
                         "the list resorts");
     top->addWidget(follow_);
     count_ = new QLabel(this);
-    count_->setStyleSheet("color: #7f9a7f;");
+    count_->setProperty("muted", true);
     top->addWidget(count_);
     layout->addLayout(top);
 

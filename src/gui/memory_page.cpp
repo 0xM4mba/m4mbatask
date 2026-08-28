@@ -20,9 +20,6 @@ QString gib(unsigned long long kib) {
     return QString("%1 GiB").arg(kib / (1024.0 * 1024.0), 0, 'f', 1);
 }
 
-// ARC segment matches the graphs' secondary trace amber.
-const QColor kArcColor(0xd0, 0xa0, 0x35);
-
 QString swatch(const QColor& c, const QString& label) {
     return QString::fromUtf8("<span style=\"color:%1\">■</span> %2")
         .arg(c.name())
@@ -60,7 +57,7 @@ protected:
                 unsigned long long kib;
                 QColor color;
             } segs[] = {{comp_.used_kib, t.accent},
-                        {comp_.arc_kib, kArcColor},
+                        {comp_.arc_kib, t.accent2},
                         {comp_.cached_kib, t.accent_dim},
                         {comp_.buffers_kib, t.muted},
                         {comp_.free_kib, t.grid}};
@@ -106,17 +103,17 @@ MemoryPage::MemoryPage(Sampler* sampler, QWidget* parent)
     layout->addWidget(bar_);
 
     legend_ = new QLabel(this);
-    legend_->setStyleSheet("color: #7f9a7f;");
+    legend_->setProperty("muted", true);
     legend_->setWordWrap(true);
     layout->addWidget(legend_);
 
     detail_ = new QLabel(this);
-    detail_->setStyleSheet("color: #7f9a7f;");
+    detail_->setProperty("muted", true);
     detail_->setWordWrap(true);
     layout->addWidget(detail_);
 
     psi_ = new QLabel(this);
-    psi_->setStyleSheet("color: #7f9a7f;");
+    psi_->setProperty("muted", true);
     psi_->setToolTip("Pressure Stall Information: share of the recent "
                      "10s / 60s / 5min that at least one task (some) or "
                      "every task (full) sat stalled waiting on memory");
@@ -142,7 +139,7 @@ void MemoryPage::refresh() {
         QStringList parts;
         parts << swatch(t.accent, "in use " + gib(c.used_kib));
         if (c.arc_kib)
-            parts << swatch(kArcColor, "zfs arc " + gib(c.arc_kib));
+            parts << swatch(t.accent2, "zfs arc " + gib(c.arc_kib));
         parts << swatch(t.accent_dim, "cached " + gib(c.cached_kib))
               << swatch(t.muted, "buffers " + gib(c.buffers_kib))
               << swatch(t.grid, "free " + gib(c.free_kib));

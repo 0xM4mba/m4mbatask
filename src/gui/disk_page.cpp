@@ -6,6 +6,7 @@
 
 #include <QLabel>
 #include <QScrollArea>
+#include <QVariant>
 #include <QVBoxLayout>
 
 namespace tmog_gui {
@@ -51,7 +52,7 @@ void DiskPage::build_blocks() {
         graphs_.push_back(g);
 
         QLabel* stats = new QLabel(this);
-        stats->setStyleSheet("color: #7f9a7f;");
+        stats->setProperty("muted", true);
         list_->insertWidget(list_->count() - 1, stats);
         stats_.push_back(stats);
     }

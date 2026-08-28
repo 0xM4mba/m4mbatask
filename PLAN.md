@@ -156,9 +156,11 @@ stay green at every checkbox. Live-system checks live behind
       low priority)
 - [x] System page (2026-08-28): hostname, distro, kernel/arch, CPU,
       memory total, boot time, live uptime/load/task count
-- [ ] Theme engine: Dark default + Green/Amber/Blue phosphor + Mono + Light
-      (dark-with-green-accent default shipped in v1; the switchable set and
-      the Theme struct plumbing for it remain)
+- [x] Theme engine (2026-08-28): six palettes (Dark default, Green/Amber/
+      Blue phosphor, Mono, Light) switchable at runtime via View → Theme;
+      stylesheet generated from the Theme struct, muted labels restyle
+      through a [muted] property, graphs' secondary trace + ARC segment
+      moved to theme().accent2; --smoke-gui applies all six palettes
 - [ ] Settings persistence (plain text config in ~/.config/evildojo-tmog) —
       test: round-trip
 - [ ] Refresh-rate control (0.5/1/2s; original brags 60 FPS meters — we
