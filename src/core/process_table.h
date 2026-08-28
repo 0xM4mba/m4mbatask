@@ -17,10 +17,11 @@ struct ProcessRow {
     double cpu_pct;
     unsigned long long rss_bytes, vmswap_kib;
     long nice, threads;
+    int depth; // filled by tree_rows(); stays 0 in flat views
 
     ProcessRow()
         : pid(0), ppid(0), state('?'), cpu_pct(0), rss_bytes(0),
-          vmswap_kib(0), nice(0), threads(0) {}
+          vmswap_kib(0), nice(0), threads(0), depth(0) {}
 };
 
 enum SortKey {
@@ -46,6 +47,16 @@ void sort_rows(std::vector<ProcessRow>& rows, SortKey key, bool descending);
 // decimal. Empty query returns everything.
 std::vector<ProcessRow> filter_rows(const std::vector<ProcessRow>& rows,
                                     const std::string& query);
+
+// Depth-first flatten of the ppid hierarchy with depth filled in: every
+// parent immediately precedes its subtree, siblings ordered by (key,
+// descending) with the usual pid tiebreak. Rows whose ppid is absent
+// (init, kernel threads, or parents dropped by a filter) surface as
+// roots, so filter_rows -> tree_rows composes. Output always has the
+// same size as the input; rows trapped in bogus ppid cycles are appended
+// flat rather than dropped.
+std::vector<ProcessRow> tree_rows(const std::vector<ProcessRow>& rows,
+                                  SortKey key, bool descending);
 
 } // namespace tmog
 

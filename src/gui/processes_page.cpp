@@ -6,6 +6,7 @@
 #include "core/actions.h"
 
 #include <QApplication>
+#include <QCheckBox>
 #include <QClipboard>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -68,6 +69,14 @@ ProcessesPage::ProcessesPage(Sampler* sampler, QWidget* parent)
     filter_->setPlaceholderText("filter by name, command line, user, pid…");
     filter_->setClearButtonEnabled(true);
     top->addWidget(filter_, 1);
+    tree_ = new QCheckBox("Tree", this);
+    tree_->setToolTip("Group processes under their parents (filtered-out "
+                      "parents float their children to the top level)");
+    top->addWidget(tree_);
+    follow_ = new QCheckBox("Follow", this);
+    follow_->setToolTip("Keep the selected process scrolled into view as "
+                        "the list resorts");
+    top->addWidget(follow_);
     count_ = new QLabel(this);
     count_->setStyleSheet("color: #7f9a7f;");
     top->addWidget(count_);
@@ -101,6 +110,8 @@ ProcessesPage::ProcessesPage(Sampler* sampler, QWidget* parent)
     connect(table_->horizontalHeader(), &QHeaderView::sectionClicked, this,
             &ProcessesPage::header_clicked);
     connect(filter_, &QLineEdit::textChanged, this, &ProcessesPage::refresh);
+    connect(tree_, &QCheckBox::toggled, this, &ProcessesPage::refresh);
+    connect(follow_, &QCheckBox::toggled, this, &ProcessesPage::refresh);
     connect(sampler_, &Sampler::sampled, this, &ProcessesPage::refresh);
 }
 
@@ -210,15 +221,22 @@ void ProcessesPage::refresh() {
 
     std::vector<tmog::ProcessRow> rows = tmog::filter_rows(
         sampler_->rows, filter_->text().toStdString());
-    tmog::sort_rows(rows, sort_key_, descending_);
+    if (tree_->isChecked())
+        rows = tmog::tree_rows(rows, sort_key_, descending_);
+    else
+        tmog::sort_rows(rows, sort_key_, descending_);
 
+    int selected_row = -1;
     table_->setUpdatesEnabled(false);
     table_->setRowCount(static_cast<int>(rows.size()));
     for (int i = 0; i < static_cast<int>(rows.size()); ++i) {
         const tmog::ProcessRow& r = rows[i];
         table_->setItem(i, COL_PID, cell(QString::number(r.pid), true));
-        QTableWidgetItem* name =
-            cell(QString::fromStdString(r.name), false);
+        QString display = QString::fromStdString(r.name);
+        if (r.depth > 0)
+            display = QString((r.depth - 1) * 3, QChar(' ')) +
+                      QString::fromUtf8("└─ ") + display;
+        QTableWidgetItem* name = cell(display, false);
         name->setToolTip(QString::fromStdString(r.cmdline));
         table_->setItem(i, COL_NAME, name);
         table_->setItem(i, COL_USER,
@@ -235,10 +253,16 @@ void ProcessesPage::refresh() {
             for (int c = 0; c < table_->columnCount(); ++c)
                 table_->item(i, c)->setForeground(tint);
         }
-        if (r.pid == selected_pid)
+        if (r.pid == selected_pid) {
             table_->selectRow(i);
+            selected_row = i;
+        }
     }
     table_->setUpdatesEnabled(true);
+
+    if (follow_->isChecked() && selected_row >= 0)
+        table_->scrollToItem(table_->item(selected_row, COL_PID),
+                             QAbstractItemView::PositionAtCenter);
 
     count_->setText(QString("%1 processes").arg(rows.size()));
 }

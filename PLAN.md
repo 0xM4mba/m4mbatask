@@ -130,7 +130,11 @@ stay green at every checkbox. Live-system checks live behind
       Suspend/Resume (enabled by current state), Set priority ladder
       (High→Idle with current nice checked), Copy command line; failures
       surface strerror in a dialog; stopped rows tint amber, zombies red
-- [ ] Processes page v2 remainder: tree toggle, follow mode
+- [x] Processes page v2 remainder (2026-08-28): Tree toggle — core
+      `tree_rows()` depth-first flatten (sibling order = active sort key,
+      filtered-out parents float children to root, ppid-cycle rows
+      surface flat; unit-tested) rendered with `└─` indents; Follow
+      checkbox keeps the selected pid centered as the list resorts
 - [x] CPU page v1: aggregate + per-logical-core grid, model/topology
       header, freq/governor/load footer (uptime lives in the status bar)
 - [x] Memory page v1: in-use graph + available/cached/buffers/swap readout

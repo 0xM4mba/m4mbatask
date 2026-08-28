@@ -5,6 +5,7 @@
 
 #include <QWidget>
 
+class QCheckBox;
 class QLabel;
 class QLineEdit;
 class QTableWidget;
@@ -31,6 +32,8 @@ private:
 
     Sampler* sampler_;
     QLineEdit* filter_;
+    QCheckBox* tree_;
+    QCheckBox* follow_;
     QTableWidget* table_;
     QLabel* count_;
     tmog::SortKey sort_key_;

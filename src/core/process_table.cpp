@@ -53,6 +53,17 @@ struct RowLess {
     }
 };
 
+// RowLess over indices into a fixed row vector (for sorting sibling lists
+// without copying rows).
+struct IndexLess {
+    const std::vector<ProcessRow>* rows;
+    RowLess less;
+
+    bool operator()(size_t a, size_t b) const {
+        return less((*rows)[a], (*rows)[b]);
+    }
+};
+
 } // namespace
 
 std::vector<ProcessRow> make_rows(const std::vector<ProcessInfo>& prev,
@@ -92,6 +103,71 @@ void sort_rows(std::vector<ProcessRow>& rows, SortKey key, bool descending) {
     less.key = key;
     less.descending = descending;
     std::sort(rows.begin(), rows.end(), less);
+}
+
+std::vector<ProcessRow> tree_rows(const std::vector<ProcessRow>& rows,
+                                  SortKey key, bool descending) {
+    std::map<int, size_t> by_pid;
+    for (size_t i = 0; i < rows.size(); ++i)
+        by_pid[rows[i].pid] = i;
+
+    // Roots vs children keyed by ppid. A self-parented pid would neither
+    // be a root nor reachable, so treat it as a root explicitly.
+    std::vector<size_t> roots;
+    std::map<int, std::vector<size_t> > kids;
+    for (size_t i = 0; i < rows.size(); ++i) {
+        const ProcessRow& r = rows[i];
+        if (r.ppid == r.pid || by_pid.find(r.ppid) == by_pid.end())
+            roots.push_back(i);
+        else
+            kids[r.ppid].push_back(i);
+    }
+
+    RowLess less;
+    less.key = key;
+    less.descending = descending;
+    IndexLess iless = {&rows, less};
+    std::sort(roots.begin(), roots.end(), iless);
+    for (std::map<int, std::vector<size_t> >::iterator it = kids.begin();
+         it != kids.end(); ++it)
+        std::sort(it->second.begin(), it->second.end(), iless);
+
+    std::vector<ProcessRow> out;
+    out.reserve(rows.size());
+    std::vector<bool> visited(rows.size(), false);
+    // explicit stack, children pushed in reverse so the sort winner pops
+    // first; visited guards against malformed ppid data revisiting a row
+    std::vector<std::pair<size_t, int> > stack;
+    for (size_t i = roots.size(); i-- > 0;)
+        stack.push_back(std::make_pair(roots[i], 0));
+    while (!stack.empty()) {
+        size_t idx = stack.back().first;
+        int depth = stack.back().second;
+        stack.pop_back();
+        if (visited[idx])
+            continue;
+        visited[idx] = true;
+        out.push_back(rows[idx]);
+        out.back().depth = depth;
+        std::map<int, std::vector<size_t> >::const_iterator c =
+            kids.find(rows[idx].pid);
+        if (c != kids.end())
+            for (size_t i = c->second.size(); i-- > 0;)
+                stack.push_back(std::make_pair(c->second[i], depth + 1));
+    }
+
+    // ppid cycles are unreachable from any root; surface them flat so the
+    // output never loses rows
+    std::vector<size_t> leftovers;
+    for (size_t i = 0; i < rows.size(); ++i)
+        if (!visited[i])
+            leftovers.push_back(i);
+    std::sort(leftovers.begin(), leftovers.end(), iless);
+    for (size_t i = 0; i < leftovers.size(); ++i) {
+        out.push_back(rows[leftovers[i]]);
+        out.back().depth = 0;
+    }
+    return out;
 }
 
 std::vector<ProcessRow> filter_rows(const std::vector<ProcessRow>& rows,

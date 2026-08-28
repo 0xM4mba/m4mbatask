@@ -6,13 +6,14 @@ anything those files already record.
 
 ## Where things stand (2026-08-28)
 
-Phases 0–3 DONE, Phase 4 nearly done. Last commit `233fad8`; tree clean
-except this file. 401 unit checks green, build warning-free.
+Phases 0–3 DONE, Phase 4 nearly done. 431 unit checks green, build
+warning-free.
 
 Working app: `./evildojo-tmog` = Qt 5.15 Widgets GUI, seven pages (CPU,
 Memory, Disks, Network, Thermals, Processes, System), 1 Hz sampler,
 right-click process actions (End task / Force kill / Suspend / Resume /
-priority ladder / copy cmdline). CLI: `--snapshot` (terminal dashboard),
+priority ladder / copy cmdline), Tree + Follow toggles on the process
+list. CLI: `--snapshot` (terminal dashboard),
 `--self-test` (all collectors live), `--smoke-gui` (offscreen check),
 `--version`.
 
@@ -24,7 +25,7 @@ Layout: `src/core/` zero-dep C++11 collectors (pure parsers over
 
 ```
 make -j8            # build GUI binary (only target the user runs)
-make test           # 401 checks — must stay green at every step
+make test           # must stay green at every step
 QT_QPA_PLATFORM=offscreen ./evildojo-tmog --smoke-gui   # automated GUI check
 ./evildojo-tmog --self-test
 # after GUI changes, restart the user's window (X11 :0):
@@ -36,20 +37,17 @@ explains what/why, end with the Claude Co-Authored-By line.
 
 ## NEXT — in this order (remaining PLAN.md items)
 
-1. **Processes v2**: tree toggle (core `build_process_tree` exists +
-   tested; render as indented hierarchy) and follow mode (keep the
-   selected pid's row scrolled into view).
-2. **Memory v2**: PSI pressure display (collector exists: `read_pressure`)
+1. **Memory v2**: PSI pressure display (collector exists: `read_pressure`)
    + composition breakdown.
-3. **Theme engine**: six palettes — Dark (current default), Green/Amber/
+2. **Theme engine**: six palettes — Dark (current default), Green/Amber/
    Blue phosphor, Mono, Light. `Theme` struct in `src/gui/theme.h`; all
    custom painting already reads `theme()`, so: make the current theme
    switchable, re-apply QPalette+stylesheet on switch, add a UI control.
-4. **Settings persistence**: plain key=value in
+3. **Settings persistence**: plain key=value in
    `~/.config/evildojo-tmog/`; parser lives in core with a round-trip
    unit test. Persist: theme, refresh rate, sort column/direction.
-5. **Refresh-rate control**: 0.5/1/2 s (Sampler::start interval).
-6. **Phase 5**: valgrind leak pass + startup time, README with build
+4. **Refresh-rate control**: 0.5/1/2 s (Sampler::start interval).
+5. **Phase 5**: valgrind leak pass + startup time, README with build
    instructions, optional .desktop + own icon.
    Stretch (only if asked): battery/RAPL page, popout graphs,
    always-on-top, ncurses frontend.

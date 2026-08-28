@@ -85,10 +85,84 @@ void test_filter() {
     CHECK(tmog::filter_rows(rows, "nomatch").empty());
 }
 
+tmog::ProcessRow make_row(int pid, int ppid, const char* name, double cpu) {
+    tmog::ProcessRow r;
+    r.pid = pid;
+    r.ppid = ppid;
+    r.name = name;
+    r.cpu_pct = cpu;
+    return r;
+}
+
+void test_tree_rows() {
+    // 1 init ─┬─ 100 sshd ─┬─ 201 hot (cpu 9)
+    //         │            └─ 200 cool (cpu 1)
+    //         └─ 50 cron
+    // 2 kthreadd (ppid 0)
+    // 300 orphan (ppid 999 not in snapshot)
+    std::vector<tmog::ProcessRow> rows;
+    rows.push_back(make_row(300, 999, "orphan", 0));
+    rows.push_back(make_row(200, 100, "cool", 1));
+    rows.push_back(make_row(1, 0, "init", 0));
+    rows.push_back(make_row(201, 100, "hot", 9));
+    rows.push_back(make_row(2, 0, "kthreadd", 0));
+    rows.push_back(make_row(100, 1, "sshd", 5));
+    rows.push_back(make_row(50, 1, "cron", 0));
+
+    std::vector<tmog::ProcessRow> t =
+        tmog::tree_rows(rows, tmog::SORT_CPU, true);
+    CHECK(t.size() == rows.size()); // nothing dropped, nothing invented
+    // roots by cpu desc, pid-asc ties: init(0) < kthreadd(0) < orphan(0)
+    // -> all cpu 0, so pid order 1, 2, 300
+    int pids[] = {1, 100, 201, 200, 50, 2, 300};
+    int depths[] = {0, 1, 2, 2, 1, 0, 0};
+    for (size_t i = 0; i < t.size(); ++i) {
+        CHECK(t[i].pid == pids[i]);
+        CHECK(t[i].depth == depths[i]);
+    }
+    // flip direction: siblings reorder, parents still precede subtrees
+    t = tmog::tree_rows(rows, tmog::SORT_CPU, false);
+    CHECK(t.size() == rows.size());
+    CHECK(t[0].pid == 1);   // cpu 0, pid tiebreak
+    CHECK(t[1].pid == 50);  // cron (cpu 0) now before sshd (cpu 5)
+    CHECK(t[2].pid == 100);
+    CHECK(t[3].pid == 200); // cool (1) before hot (9)
+    CHECK(t[4].pid == 201);
+}
+
+void test_tree_rows_after_filter_and_bad_ppids() {
+    // filtered set that dropped pid 1: children of 1 float to root
+    std::vector<tmog::ProcessRow> rows;
+    rows.push_back(make_row(100, 1, "sshd", 0));
+    rows.push_back(make_row(200, 100, "bash", 0));
+    std::vector<tmog::ProcessRow> t =
+        tmog::tree_rows(rows, tmog::SORT_PID, false);
+    CHECK(t.size() == 2);
+    CHECK(t[0].pid == 100 && t[0].depth == 0); // orphaned by the filter
+    CHECK(t[1].pid == 200 && t[1].depth == 1);
+
+    // self-parented and mutually-cycled ppids must surface, not hang or
+    // vanish
+    rows.clear();
+    rows.push_back(make_row(400, 400, "self", 0));
+    rows.push_back(make_row(500, 501, "cyc-a", 0));
+    rows.push_back(make_row(501, 500, "cyc-b", 0));
+    t = tmog::tree_rows(rows, tmog::SORT_PID, false);
+    CHECK(t.size() == 3);
+    for (size_t i = 0; i < t.size(); ++i)
+        CHECK(t[i].depth == 0);
+    CHECK(t[0].pid == 400 && t[1].pid == 500 && t[2].pid == 501);
+
+    CHECK(tmog::tree_rows(std::vector<tmog::ProcessRow>(),
+                          tmog::SORT_CPU, true).empty());
+}
+
 } // namespace
 
 void run_tests_process_table() {
     test_make_rows_delta();
     test_sort_deterministic_ties();
     test_filter();
+    test_tree_rows();
+    test_tree_rows_after_filter_and_bad_ppids();
 }
