@@ -1,11 +1,18 @@
 #include "gui/processes_page.h"
 
 #include "gui/sampler.h"
+#include "gui/theme.h"
 
+#include "core/actions.h"
+
+#include <QApplication>
+#include <QClipboard>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMenu>
+#include <QMessageBox>
 #include <QTableWidget>
 #include <QVBoxLayout>
 
@@ -38,6 +45,14 @@ QTableWidgetItem* cell(const QString& text, bool numeric) {
         item->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
     return item;
 }
+
+// The priority ladder, task-manager style names over nice values.
+const struct {
+    int nice;
+    const char* label;
+} kPriorities[] = {{-10, "High"},         {-5, "Above normal"},
+                   {0, "Normal"},         {5, "Below normal"},
+                   {10, "Low"},           {19, "Idle"}};
 
 } // namespace
 
@@ -80,10 +95,95 @@ ProcessesPage::ProcessesPage(Sampler* sampler, QWidget* parent)
     table_->setColumnWidth(COL_THREADS, 50);
     layout->addWidget(table_, 1);
 
+    table_->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(table_, &QTableWidget::customContextMenuRequested, this,
+            &ProcessesPage::context_menu);
     connect(table_->horizontalHeader(), &QHeaderView::sectionClicked, this,
             &ProcessesPage::header_clicked);
     connect(filter_, &QLineEdit::textChanged, this, &ProcessesPage::refresh);
     connect(sampler_, &Sampler::sampled, this, &ProcessesPage::refresh);
+}
+
+int ProcessesPage::pid_at(const QPoint& pos) const {
+    QTableWidgetItem* item = table_->itemAt(pos);
+    if (!item)
+        return -1;
+    return table_->item(item->row(), COL_PID)->text().toInt();
+}
+
+const tmog::ProcessRow* ProcessesPage::row_for_pid(int pid) const {
+    for (size_t i = 0; i < sampler_->rows.size(); ++i)
+        if (sampler_->rows[i].pid == pid)
+            return &sampler_->rows[i];
+    return 0;
+}
+
+void ProcessesPage::context_menu(const QPoint& pos) {
+    int pid = pid_at(pos);
+    if (pid <= 0)
+        return;
+    const tmog::ProcessRow* row = row_for_pid(pid);
+    QString name = row ? QString::fromStdString(row->name)
+                       : QString::number(pid);
+    bool stopped = row && (row->state == 'T' || row->state == 't');
+
+    // report failures next to the verb that caused them
+    struct Report {
+        QWidget* parent;
+        void operator()(const QString& what, const tmog::ActionResult& r) {
+            if (!r.ok)
+                QMessageBox::warning(
+                    parent, "evildojo-tmog",
+                    QString("%1 failed: %2")
+                        .arg(what)
+                        .arg(QString::fromStdString(r.message)));
+        }
+    } report = {this};
+
+    QMenu menu(this);
+    QAction* act_term =
+        menu.addAction(QString("End task  —  %1 (%2)").arg(name).arg(pid));
+    QAction* act_kill = menu.addAction("Force kill (SIGKILL)");
+    menu.addSeparator();
+    QAction* act_susp = menu.addAction("Suspend");
+    QAction* act_resm = menu.addAction("Resume");
+    act_susp->setEnabled(!stopped);
+    act_resm->setEnabled(stopped);
+    menu.addSeparator();
+
+    QMenu* prio = menu.addMenu("Set priority");
+    for (size_t i = 0; i < sizeof kPriorities / sizeof kPriorities[0]; ++i) {
+        QAction* a = prio->addAction(QString("%1 (nice %2)")
+                                         .arg(kPriorities[i].label)
+                                         .arg(kPriorities[i].nice));
+        a->setCheckable(true);
+        if (row && row->nice == kPriorities[i].nice)
+            a->setChecked(true);
+        int nice_value = kPriorities[i].nice;
+        connect(a, &QAction::triggered, this, [this, pid, nice_value, report]() {
+            Report rep = report;
+            rep(QString("Set priority (nice %1)").arg(nice_value),
+                tmog::set_nice(pid, nice_value));
+        });
+    }
+
+    menu.addSeparator();
+    QAction* act_copy = menu.addAction("Copy command line");
+
+    QAction* chosen = menu.exec(table_->viewport()->mapToGlobal(pos));
+    if (!chosen)
+        return;
+    if (chosen == act_term)
+        report("End task", tmog::terminate_process(pid));
+    else if (chosen == act_kill)
+        report("Force kill", tmog::kill_process(pid));
+    else if (chosen == act_susp)
+        report("Suspend", tmog::suspend_process(pid));
+    else if (chosen == act_resm)
+        report("Resume", tmog::resume_process(pid));
+    else if (chosen == act_copy && row)
+        QApplication::clipboard()->setText(
+            QString::fromStdString(row->cmdline));
 }
 
 void ProcessesPage::header_clicked(int column) {
@@ -128,6 +228,13 @@ void ProcessesPage::refresh() {
         table_->setItem(i, COL_MEM, cell(human_bytes(r.rss_bytes), true));
         table_->setItem(i, COL_THREADS,
                         cell(QString::number(r.threads), true));
+        // make suspended and zombie processes visible at a glance
+        if (r.state == 'T' || r.state == 't' || r.state == 'Z') {
+            QColor tint = r.state == 'Z' ? QColor(0xd0, 0x50, 0x50)
+                                         : QColor(0xd0, 0xb0, 0x35);
+            for (int c = 0; c < table_->columnCount(); ++c)
+                table_->item(i, c)->setForeground(tint);
+        }
         if (r.pid == selected_pid)
             table_->selectRow(i);
     }

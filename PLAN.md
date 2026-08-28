@@ -87,15 +87,22 @@ stay green at every checkbox. Live-system checks live behind
 - [x] Wire every collector into `--self-test` (hardware-dependent ones warn
       instead of failing: battery, rapl, hwmon, psi, cpufreq)
 
-## Phase 3 — Actions (each: code + test using a spawned child process)
+## Phase 3 — Actions (each: code + test using a spawned child process) — DONE
 
-- [ ] terminate/kill (SIGTERM → SIGKILL escalation) — test: reap child
-- [ ] suspend/resume (SIGSTOP/SIGCONT) — test: child state T ↔ S in
-      /proc/[pid]/stat
-- [ ] renice — test: child nice value changes (unprivileged raise-only)
-- [ ] Decide: Services/Users pages need systemd D-Bus. Minimal-dep options:
-      (a) skip in v1 ← default, (b) shell out to `systemctl`/`loginctl`,
-      (c) tiny hand-rolled sd-bus-free D-Bus client. NOT linking libsystemd.
+- [x] terminate/kill primitives + `end_task` SIGTERM→SIGKILL escalation
+      (blocking; documented) — tests: reap child by signal; a
+      SIGTERM-ignoring child (pipe-handshake spawn) gets SIGKILLed; a
+      compliant child never sees SIGKILL
+- [x] suspend/resume (SIGSTOP/SIGCONT) — test: child observed T ↔ S via
+      /proc/[pid]/stat (bounded polling)
+- [x] renice via get/setpriority (errno=0 disambiguation for nice -1) —
+      test: raise always works; lowering back fails EPERM/EACCES
+      unprivileged (asserted to succeed if the suite runs as root)
+- [x] safety: every entry point rejects pid <= 0 (kill(0)/kill(-1) are
+      group/broadcast signals) — tested
+- [x] Decided: Services/Users pages are SKIPPED in v1 (option a). No
+      libsystemd link, no D-Bus. Revisit only if wanted later via
+      shelling out to systemctl/loginctl.
 
 ## Phase 4 — Frontend
 
@@ -114,8 +121,11 @@ stay green at every checkbox. Live-system checks live behind
 - [x] Processes page v1: sortable (header-click, deterministic core sort) +
       filterable table, selection preserved by pid across refreshes,
       cmdline tooltip
-- [ ] Processes page v2: tree toggle, context menu (End task / Suspend /
-      Resume / Set priority — lands with phase 3 actions), follow mode
+- [x] Processes page context menu (2026-08-28): End task, Force kill,
+      Suspend/Resume (enabled by current state), Set priority ladder
+      (High→Idle with current nice checked), Copy command line; failures
+      surface strerror in a dialog; stopped rows tint amber, zombies red
+- [ ] Processes page v2 remainder: tree toggle, follow mode
 - [x] CPU page v1: aggregate + per-logical-core grid, model/topology
       header, freq/governor/load footer (uptime lives in the status bar)
 - [x] Memory page v1: in-use graph + available/cached/buffers/swap readout

@@ -20,6 +20,7 @@ void run_tests_battery_rapl();
 void run_tests_sockets();
 void run_tests_sysinfo();
 void run_tests_history();
+void run_tests_actions();
 
 int main() {
     run_tests_proc_stat();
@@ -36,6 +37,7 @@ int main() {
     run_tests_sockets();
     run_tests_sysinfo();
     run_tests_history();
+    run_tests_actions();
 
     if (g_fails == 0) {
         std::printf("OK: %d checks passed\n", g_checks);

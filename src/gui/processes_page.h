@@ -22,8 +22,13 @@ public:
 private slots:
     void refresh();
     void header_clicked(int column);
+    void context_menu(const QPoint& pos);
 
 private:
+    // pid of the row under the cursor/selection, or -1.
+    int pid_at(const QPoint& pos) const;
+    const tmog::ProcessRow* row_for_pid(int pid) const;
+
     Sampler* sampler_;
     QLineEdit* filter_;
     QTableWidget* table_;
