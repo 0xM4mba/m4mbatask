@@ -1,0 +1,83 @@
+# HANDOFF — session continuity note
+
+Read this first in a fresh session, then `PLAN.md` (roadmap, source of
+truth) and `docs/RECON.md` (original-binary analysis). Do not re-derive
+anything those files already record.
+
+## Where things stand (2026-08-28)
+
+Phases 0–3 DONE, Phase 4 nearly done. Last commit `233fad8`; tree clean
+except this file. 401 unit checks green, build warning-free.
+
+Working app: `./evildojo-tmog` = Qt 5.15 Widgets GUI, seven pages (CPU,
+Memory, Disks, Network, Thermals, Processes, System), 1 Hz sampler,
+right-click process actions (End task / Force kill / Suspend / Resume /
+priority ladder / copy cmdline). CLI: `--snapshot` (terminal dashboard),
+`--self-test` (all collectors live), `--smoke-gui` (offscreen check),
+`--version`.
+
+Layout: `src/core/` zero-dep C++11 collectors (pure parsers over
+/proc + /sys, every one fixture-tested), `src/gui/` Qt frontend,
+`tests/` plain-assert suite + FixtureFS temp-tree helper.
+
+## Commands
+
+```
+make -j8            # build GUI binary (only target the user runs)
+make test           # 401 checks — must stay green at every step
+QT_QPA_PLATFORM=offscreen ./evildojo-tmog --smoke-gui   # automated GUI check
+./evildojo-tmog --self-test
+# after GUI changes, restart the user's window (X11 :0):
+pkill -x evildojo-tmog; setsid ./evildojo-tmog >/dev/null 2>&1 &
+```
+
+Commit after each coherent chunk (user's standing rhythm), message body
+explains what/why, end with the Claude Co-Authored-By line.
+
+## NEXT — in this order (remaining PLAN.md items)
+
+1. **Processes v2**: tree toggle (core `build_process_tree` exists +
+   tested; render as indented hierarchy) and follow mode (keep the
+   selected pid's row scrolled into view).
+2. **Memory v2**: PSI pressure display (collector exists: `read_pressure`)
+   + composition breakdown.
+3. **Theme engine**: six palettes — Dark (current default), Green/Amber/
+   Blue phosphor, Mono, Light. `Theme` struct in `src/gui/theme.h`; all
+   custom painting already reads `theme()`, so: make the current theme
+   switchable, re-apply QPalette+stylesheet on switch, add a UI control.
+4. **Settings persistence**: plain key=value in
+   `~/.config/evildojo-tmog/`; parser lives in core with a round-trip
+   unit test. Persist: theme, refresh rate, sort column/direction.
+5. **Refresh-rate control**: 0.5/1/2 s (Sampler::start interval).
+6. **Phase 5**: valgrind leak pass + startup time, README with build
+   instructions, optional .desktop + own icon.
+   Stretch (only if asked): battery/RAPL page, popout graphs,
+   always-on-top, ncurses frontend.
+
+## Invariants — do not break
+
+- Plain GNU make only (hand-rolled moc rules via pkg-config host_bins;
+  Qt objects need `-fPIC`). No cmake, no qmake. C++11. `-Wall -Wextra`
+  clean. `src/core` and `tests` stay 100% Qt-free.
+- Every new collector/parser = pure function + fixture test before use.
+- Sampler histories/device vectors are allocated ONCE at first tick;
+  GraphWidget holds raw pointers into them — never reallocate after.
+- Memory numbers MUST pass through `apply_zfs_arc()` (box has a ~62 GiB
+  ZFS ARC; kernel MemAvailable ignores it; user checks against btop
+  1.4.7, which counts full ARC — our size−c_min reads ~3 GiB higher).
+- Process CPU% = percent of TOTAL machine capacity (Windows TM style).
+- Action APIs reject pid <= 0 (kill(0)/kill(-1) broadcast hazard).
+- `squashfs-root/` (extracted proprietary AppImage) stays gitignored and
+  uncommitted. Re-extract: `unsquashfs -offset 944632 -d squashfs-root
+  TMOG-Task-Manager-Linux-x86_64.AppImage`.
+- i5-12400 = 6 cores / 12 threads (correct; label reads cores-first on
+  purpose — user once misread it). Services/Users pages: intentionally
+  skipped, no libsystemd/D-Bus.
+
+## Known limitations (accepted, in PLAN)
+
+- Disk/interface lists fixed at first tick — hotplug needs app restart.
+- Graph scaling math is inline in `GraphWidget::paintEvent`; extract to
+  a testable model only when it grows (hover, axes).
+- Battery/RAPL unreadable unprivileged on this box → those show as
+  self-test warnings, not failures.
