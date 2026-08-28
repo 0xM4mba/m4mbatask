@@ -8,6 +8,7 @@
 #include "gui/processes_page.h"
 #include "gui/run.h"
 #include "gui/sampler.h"
+#include "gui/summary_page.h"
 #include "gui/system_page.h"
 #include "gui/theme.h"
 #include "gui/thermals_page.h"
@@ -78,6 +79,7 @@ MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
 
     nav_ = new QListWidget(central);
     nav_->setFixedWidth(150);
+    nav_->addItem("Summary");
     nav_->addItem("CPU");
     nav_->addItem("Memory");
     nav_->addItem("Disks");
@@ -88,6 +90,7 @@ MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
     layout->addWidget(nav_);
 
     pages_ = new QStackedWidget(central);
+    pages_->addWidget(new SummaryPage(sampler_, pages_));
     pages_->addWidget(new CpuPage(sampler_, pages_));
     pages_->addWidget(new MemoryPage(sampler_, pages_));
     pages_->addWidget(new DiskPage(sampler_, pages_));

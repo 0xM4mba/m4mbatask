@@ -4,6 +4,7 @@
 #include "core/arcstats.h"
 #include "core/cpuinfo.h"
 #include "core/diskstats.h"
+#include "core/gpu.h"
 #include "core/history.h"
 #include "core/hwmon.h"
 #include "core/loadavg.h"
@@ -80,6 +81,8 @@ public:
     tmog::LoadAvg load;
     tmog::Uptime uptime;
     double cpu_total_pct;
+    double cpu_kernel_pct; // system+irq+softirq share (Summary overview)
+    tmog::GpuSample gpu;   // ok=false without the nvidia driver
     std::vector<double> core_pcts;
     std::vector<tmog::ProcessRow> rows; // empty until the second tick
     std::vector<tmog::HwmonReading> sensors;
@@ -88,6 +91,7 @@ public:
     // Histories/live devices are allocated on the first tick and never
     // reallocated, so widgets may hold pointers into them.
     tmog::History cpu_total_history;
+    tmog::History kernel_history;
     tmog::History mem_history;
     tmog::History hottest_history;
     std::vector<tmog::History> core_histories;
@@ -106,6 +110,7 @@ private:
 
     QTimer timer_;
     QElapsedTimer elapsed_;
+    tmog::Nvml nvml_;
     bool has_prev_;
     tmog::CpuSample cpu_prev_;
     std::vector<tmog::ProcessInfo> procs_prev_;

@@ -3,6 +3,7 @@
 
 #include "core/history.h"
 
+#include <QColor>
 #include <QWidget>
 
 namespace tmog_gui {
@@ -20,6 +21,8 @@ public:
 
     void set_history(const tmog::History* history);   // primary (green)
     void set_history2(const tmog::History* history);  // secondary (amber)
+    void set_accent(const QColor& color);             // fixed primary color
+                                                      // (else theme accent)
     void set_max_value(double max_value);             // fixed scale
     void set_autoscale(double floor);                 // data-driven scale
     void set_unit(Unit unit);                         // value text format
@@ -37,6 +40,8 @@ private:
 
     const tmog::History* history_;
     const tmog::History* history2_;
+    QColor accent_override_; // invalid = follow the theme
+
     double max_value_;
     bool autoscale_;
     double autoscale_floor_;

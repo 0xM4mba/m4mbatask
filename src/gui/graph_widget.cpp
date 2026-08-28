@@ -23,6 +23,8 @@ void GraphWidget::set_history2(const tmog::History* history) {
     history2_ = history;
 }
 
+void GraphWidget::set_accent(const QColor& color) { accent_override_ = color; }
+
 void GraphWidget::set_max_value(double max_value) {
     max_value_ = max_value > 0 ? max_value : 1.0;
     autoscale_ = false;
@@ -101,7 +103,18 @@ void GraphWidget::draw_series(QPainter& p, const QRectF& r,
         p.fillPath(area, g);
     }
 
-    p.setPen(QPen(color, compact_ ? 1.0 : 2.0));
+    // the TMOG bloom: wide low-alpha passes under the crisp core line
+    double core_w = compact_ ? 1.0 : 2.0;
+    QColor halo = color;
+    halo.setAlpha(26);
+    p.setPen(QPen(halo, core_w * 4.5, Qt::SolidLine, Qt::RoundCap,
+                  Qt::RoundJoin));
+    p.drawPath(line);
+    halo.setAlpha(60);
+    p.setPen(QPen(halo, core_w * 2.4, Qt::SolidLine, Qt::RoundCap,
+                  Qt::RoundJoin));
+    p.drawPath(line);
+    p.setPen(QPen(color, core_w));
     p.drawPath(line);
 }
 
@@ -130,7 +143,9 @@ void GraphWidget::paintEvent(QPaintEvent*) {
     }
 
     draw_series(p, r, history2_, t.accent2, max_val, true); // write / tx
-    draw_series(p, r, history_, t.accent, max_val, true);
+    draw_series(p, r, history_,
+                accent_override_.isValid() ? accent_override_ : t.accent,
+                max_val, true);
 
     if (show_value_ && history_ && !history_->empty()) {
         p.setPen(t.text);

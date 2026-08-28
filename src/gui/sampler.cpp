@@ -20,9 +20,10 @@ QString human_size(unsigned long long bytes) {
 } // namespace
 
 Sampler::Sampler(QObject* parent)
-    : QObject(parent), cpu_total_pct(0), hottest_c(0),
-      cpu_total_history(kHistoryLen), mem_history(kHistoryLen),
-      hottest_history(kHistoryLen), has_prev_(false) {
+    : QObject(parent), cpu_total_pct(0), cpu_kernel_pct(0), hottest_c(0),
+      cpu_total_history(kHistoryLen), kernel_history(kHistoryLen),
+      mem_history(kHistoryLen), hottest_history(kHistoryLen),
+      has_prev_(false) {
     cpuinfo = tmog::read_cpuinfo();
     sysinfo = tmog::read_system_info();
     elapsed_.start();
@@ -81,6 +82,7 @@ void Sampler::tick() {
     mem_comp = tmog::mem_composition(mem, arc.ok ? arc.size_bytes / 1024 : 0);
     tmog::apply_zfs_arc(mem, arc);
     psi_mem = tmog::read_pressure("memory");
+    gpu = nvml_.read();
     load = tmog::read_loadavg();
     uptime = tmog::read_uptime();
     cpufreq = tmog::read_cpufreq();
@@ -145,6 +147,9 @@ void Sampler::tick() {
     if (has_prev_ && cur.ok && cpu_prev_.ok) {
         cpu_total_pct = tmog::cpu_percent(cpu_prev_.aggregate, cur.aggregate);
         cpu_total_history.push(cpu_total_pct);
+        cpu_kernel_pct =
+            tmog::cpu_kernel_percent(cpu_prev_.aggregate, cur.aggregate);
+        kernel_history.push(cpu_kernel_pct);
 
         size_t n = cur.cpus.size() < cpu_prev_.cpus.size()
                        ? cur.cpus.size()

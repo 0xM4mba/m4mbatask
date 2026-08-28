@@ -194,35 +194,35 @@ independent of the app theme (CPU green, Clock red, Temp yellow, GPU
 blue, Memory magenta, Energy yellow, Thermals orange), LED-segment
 meters, and a glow/bloom on every lit element and trace.
 
-- [ ] Core: `cpu_kernel_percent(prev, cur)` — (system+irq+softirq) share
+- [x] Core: `cpu_kernel_percent(prev, cur)` — (system+irq+softirq) share
       of the interval — test: synthetic deltas, zero-delta guard
-- [ ] Core: `parse_nvidia_information` for
+- [x] Core: `parse_nvidia_information` for
       /proc/driver/nvidia/gpus/*/information (Model line) — fixture test
-- [ ] Core: NVML reader via dlopen("libnvidia-ml.so.1") — no link-time
+- [x] Core: NVML reader via dlopen("libnvidia-ml.so.1") — no link-time
       dependency; busy%, vram%, temp, power W + limit, clock, name.
       Live-only (an ioctl API — nothing to fixture-parse); absent lib →
       ok=false; surfaced in --self-test as warn. Box: RTX 3060, lib
       present, card0 driver=nvidia (i915 sysfs NOT available here)
-- [ ] GUI: glow rendering — layered low-alpha wide strokes under every
+- [x] GUI: glow rendering — layered low-alpha wide strokes under every
       GraphWidget trace (the bloom from the screenshot), all pages
-- [ ] GUI: SegmentBar widget — LED-segment meter, vertical + horizontal,
+- [x] GUI: SegmentBar widget — LED-segment meter, vertical + horizontal,
       dim unlit segments in the accent hue, glowing lit block
-- [ ] GUI: Card container — rounded panel, accent-tinted border + wash,
+- [x] GUI: Card container — rounded panel, accent-tinted border + wash,
       title left / live value right, body layout
-- [ ] Sampler: kernel% + its history; GpuSample refreshed per tick
-- [ ] GUI: SummaryPage (nav "Summary", first + default landing)
-  - [ ] Gauge cluster: CPU / Clock / Temp / GPU vertical bars + values
-  - [ ] CPU Overview card: triple glow trace — utilization green +
+- [x] Sampler: kernel% + its history; GpuSample refreshed per tick
+- [x] GUI: SummaryPage (nav "Summary", first + default landing)
+  - [x] Gauge cluster: CPU / Clock / Temp / GPU vertical bars + values
+  - [x] CPU Overview card: triple glow trace — utilization green +
         kernel red on 0–100% left axis, hottest temp amber on 0–110°
         right axis; legend; logical-processor + governor footer
-  - [ ] Top CPU processes card: top 12 by CPU (PID, name, CPU%, mem),
+  - [x] Top CPU processes card: top 12 by CPU (PID, name, CPU%, mem),
         process total in the header
-  - [ ] Memory Utilization card, full row: vertical used% bar + glowing
+  - [x] Memory Utilization card, full row: vertical used% bar + glowing
         trace + "used / total" header + available·cached·swap footer
-  - [ ] Mini row: Disks (aggregate R/W, busiest-disk util strip),
+  - [x] Mini row: Disks (aggregate R/W, busiest-disk util strip),
         Network (aggregate R/S, strip vs rolling max), Energy (GPU power
         draw W vs limit via NVML; RAPL is root-only on this box)
-  - [ ] Mini row: GPU (name · clock, busy strip), Thermals (hottest °C
+  - [x] Mini row: GPU (name · clock, busy strip), Thermals (hottest °C
         strip vs 110°) — NPU skipped, none on this box
 - [ ] GUI: sidebar bottom-left Settings + Colors buttons (replace the
       menubar): Colors = theme popup menu, Settings = dialog with
