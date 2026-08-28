@@ -56,6 +56,9 @@ void MemoryPage::refresh() {
                     .arg(gib(m.available_kib))
                     .arg(gib(m.cached_kib))
                     .arg(gib(m.buffers_kib));
+    if (sampler_->arc.ok)
+        d += QString("  ·  zfs arc %1 (counted as cache)")
+                 .arg(gib(sampler_->arc.size_bytes / 1024));
     if (m.swap_total_kib)
         d += QString("  ·  swap %1 of %2")
                  .arg(gib(m.swap_total_kib - m.swap_free_kib))

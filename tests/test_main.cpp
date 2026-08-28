@@ -21,6 +21,7 @@ void run_tests_sockets();
 void run_tests_sysinfo();
 void run_tests_history();
 void run_tests_actions();
+void run_tests_arcstats();
 
 int main() {
     run_tests_proc_stat();
@@ -38,6 +39,7 @@ int main() {
     run_tests_sysinfo();
     run_tests_history();
     run_tests_actions();
+    run_tests_arcstats();
 
     if (g_fails == 0) {
         std::printf("OK: %d checks passed\n", g_checks);

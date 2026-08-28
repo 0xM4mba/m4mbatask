@@ -40,10 +40,10 @@ CpuPage::CpuPage(Sampler* sampler, QWidget* parent)
 
     const tmog::CpuInfo& ci = sampler_->cpuinfo;
     header_->setText(ci.ok
-        ? QString("%1   —   %2 threads / %3 cores / %4 socket%5")
+        ? QString("%1   —   %2 cores / %3 logical processors / %4 socket%5")
               .arg(QString::fromStdString(ci.model_name))
-              .arg(ci.logical_cpus)
               .arg(ci.physical_cores)
+              .arg(ci.logical_cpus)
               .arg(ci.sockets)
               .arg(ci.sockets == 1 ? "" : "s")
         : QString("CPU"));

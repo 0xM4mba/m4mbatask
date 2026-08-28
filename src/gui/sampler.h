@@ -1,6 +1,7 @@
 #ifndef EVILDOJO_TMOG_GUI_SAMPLER_H
 #define EVILDOJO_TMOG_GUI_SAMPLER_H
 
+#include "core/arcstats.h"
 #include "core/cpuinfo.h"
 #include "core/history.h"
 #include "core/loadavg.h"
@@ -31,8 +32,10 @@ public:
     // Static facts (read once).
     tmog::CpuInfo cpuinfo;
 
-    // Refreshed every tick.
+    // Refreshed every tick. mem already has reclaimable ZFS ARC folded
+    // into available/cached (arc keeps the raw numbers for display).
     tmog::CpuFreq cpufreq;
+    tmog::ArcStats arc;
     tmog::MemInfo mem;
     tmog::LoadAvg load;
     tmog::Uptime uptime;

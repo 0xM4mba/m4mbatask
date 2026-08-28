@@ -4,6 +4,7 @@
 
 #include "gui/run.h"
 
+#include "core/arcstats.h"
 #include "core/battery.h"
 #include "core/cpuinfo.h"
 #include "core/diskstats.h"
@@ -59,6 +60,8 @@ int snapshot() {
     tmog::CpuSample b = tmog::read_proc_stat();
     std::vector<tmog::ProcessInfo> procs_b = tmog::read_all_processes();
     tmog::MemInfo mem = tmog::read_meminfo();
+    tmog::ArcStats arc = tmog::read_arcstats();
+    tmog::apply_zfs_arc(mem, arc);
     if (!b.ok || !mem.ok) {
         std::fprintf(stderr, "evildojo-tmog: cannot read /proc\n");
         return 1;
@@ -69,8 +72,8 @@ int snapshot() {
     std::printf("evildojo-tmog %s -- %s (%s, linux %s)\n", kVersion,
                 si.hostname.c_str(), si.distro.c_str(), si.kernel.c_str());
     if (ci.ok)
-        std::printf("%s -- %d threads / %d cores / %d socket%s\n\n",
-                    ci.model_name.c_str(), ci.logical_cpus, ci.physical_cores,
+        std::printf("%s -- %d cores / %d logical processors / %d socket%s\n\n",
+                    ci.model_name.c_str(), ci.physical_cores, ci.logical_cpus,
                     ci.sockets, ci.sockets == 1 ? "" : "s");
 
     double total = tmog::cpu_percent(a.aggregate, b.aggregate);
@@ -87,9 +90,12 @@ int snapshot() {
 
     std::printf("\nMEM   %5.1f%% ", tmog::mem_used_pct(mem));
     print_bar(tmog::mem_used_pct(mem), 40);
-    std::printf("  %.1f / %.1f GiB\n",
-                tmog::mem_used_kib(mem) / (1024.0 * 1024.0),
+    std::printf("  %.1f / %.1f GiB", tmog::mem_used_kib(mem) / (1024.0 * 1024.0),
                 mem.total_kib / (1024.0 * 1024.0));
+    if (arc.ok)
+        std::printf("  (zfs arc %.1f GiB as cache)",
+                    arc.size_bytes / (1024.0 * 1024.0 * 1024.0));
+    std::printf("\n");
     if (mem.swap_total_kib > 0) {
         unsigned long long swap_used = mem.swap_total_kib - mem.swap_free_kib;
         double pct = 100.0 * swap_used / mem.swap_total_kib;
@@ -167,11 +173,14 @@ int self_test() {
     }
 
     tmog::MemInfo mem = tmog::read_meminfo();
+    tmog::ArcStats arc = tmog::read_arcstats();
+    tmog::apply_zfs_arc(mem, arc);
     if (!mem.ok || mem.total_kib == 0 || mem.available_kib > mem.total_kib)
         t.fail("memory", "/proc/meminfo unreadable or implausible");
     else
-        t.ok("memory", "%.1f GiB total, %.1f%% used",
-             mem.total_kib / (1024.0 * 1024.0), tmog::mem_used_pct(mem));
+        t.ok("memory", "%.1f GiB total, %.1f%% used%s",
+             mem.total_kib / (1024.0 * 1024.0), tmog::mem_used_pct(mem),
+             arc.ok ? " (zfs-arc adjusted)" : "");
 
     tmog::LoadAvg load = tmog::read_loadavg();
     if (!load.ok || load.total_tasks <= 0)

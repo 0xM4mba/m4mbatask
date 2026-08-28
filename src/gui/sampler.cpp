@@ -19,6 +19,8 @@ void Sampler::tick() {
     tmog::CpuSample cur = tmog::read_proc_stat();
     std::vector<tmog::ProcessInfo> procs = tmog::read_all_processes();
     mem = tmog::read_meminfo();
+    arc = tmog::read_arcstats();
+    tmog::apply_zfs_arc(mem, arc);
     load = tmog::read_loadavg();
     uptime = tmog::read_uptime();
     cpufreq = tmog::read_cpufreq();

@@ -86,6 +86,11 @@ stay green at every checkbox. Live-system checks live behind
       min/max/latest, counter-reset re-baseline
 - [x] Wire every collector into `--self-test` (hardware-dependent ones warn
       instead of failing: battery, rapl, hwmon, psi, cpufreq)
+- [x] ZFS ARC awareness (2026-08-28, user report: "used" differed from
+      btop): parse `/proc/spl/kstat/zfs/arcstats`, fold reclaimable ARC
+      (size − c_min) into available/cached — btop's zfs_arc_cached view.
+      Kernel MemAvailable ignores ARC, so this box showed 89% used when
+      62 GiB of it was ARC cache. Tests: parse + apply + clamp + no-ZFS
 
 ## Phase 3 — Actions (each: code + test using a spawned child process) — DONE
 
