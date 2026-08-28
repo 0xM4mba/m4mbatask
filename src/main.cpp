@@ -30,7 +30,7 @@
 
 namespace {
 
-const char* const kVersion = "0.0.2";
+const char* const kVersion = "0.1.0";
 
 void sleep_ms(long ms) {
     timespec ts;

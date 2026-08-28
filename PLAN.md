@@ -177,9 +177,13 @@ stay green at every checkbox. Live-system checks live behind
 
 - [x] GUI construction check exists: `--smoke-gui` under
       QT_QPA_PLATFORM=offscreen builds the window, samples 3 ticks, exits 0
-- [ ] Leak pass (valgrind) + startup-time check
-- [ ] README with build instructions; optional .desktop file + original icon
-      (our own artwork)
+- [x] Leak pass (2026-08-28): valgrind on run-tests — "All heap blocks
+      were freed, no leaks are possible", 0 errors (main + forked test
+      children); on --smoke-gui — only a one-time 368-byte record inside
+      Qt's offscreen platform plugin, nothing from our code. Startup:
+      --snapshot 0.3 s wall; window to first sample well under 1 s
+- [x] README with build instructions + packaging/evildojo-tmog.desktop
+      (@BINDIR@ template; no icon artwork yet — generic system icon)
 - [ ] (stretch) second frontend: ncurses TUI sharing the same core
 
 ## Non-goals (deliberate)

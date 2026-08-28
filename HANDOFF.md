@@ -35,12 +35,18 @@ pkill -x evildojo-tmog; setsid ./evildojo-tmog >/dev/null 2>&1 &
 Commit after each coherent chunk (user's standing rhythm), message body
 explains what/why, end with the Claude Co-Authored-By line.
 
-## NEXT — in this order (remaining PLAN.md items)
+## NEXT
 
-1. **Phase 5**: valgrind leak pass + startup time, README with build
-   instructions, optional .desktop + own icon.
-   Stretch (only if asked): battery/RAPL page, popout graphs,
-   always-on-top, ncurses frontend.
+All planned non-stretch items are DONE through Phase 5 (v0.1.0:
+valgrind clean, README, .desktop template). What remains is stretch /
+optional — do only if the user asks:
+
+- Battery/RAPL page (box has neither readable unprivileged — low prio)
+- Popout graph windows; always-on-top toggle
+- ncurses TUI frontend over the same core (`make tui`)
+- Own icon artwork for the .desktop entry
+- Recon extras: qrc resource extraction; run the original in an
+  ubuntu:24.04 container for reference screenshots
 
 ## Invariants — do not break
 
