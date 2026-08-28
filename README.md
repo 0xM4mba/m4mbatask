@@ -18,17 +18,23 @@ make
 
 ## What you get
 
-- Seven pages: **CPU** (aggregate + per-core grid, freq/governor),
-  **Memory** (in-use graph, stacked composition bar, PSI pressure),
-  **Disks** and **Network** (per-device dual-trace rate graphs),
-  **Thermals** (hwmon temps/fans/voltages), **Processes**, **System**.
+- Eight pages: **Summary** (the TMOG hero layout — LED gauge cluster,
+  dual-axis CPU overview with glow traces, top processes, memory row,
+  mini panels for disks/network/energy/GPU/thermals), **CPU**
+  (aggregate + per-core grid, freq/governor), **Memory** (in-use
+  graph, stacked composition bar, PSI pressure), **Disks** and
+  **Network** (per-device dual-trace rate graphs), **Thermals** (hwmon
+  temps/fans/voltages), **Processes**, **System**.
+- **NVIDIA GPU** metrics (busy %, VRAM, clock, power draw/limit) via
+  NVML loaded with `dlopen` at runtime — no build-time dependency, and
+  boxes without the driver just show a dash.
 - Process table: sort by any column, live filter, **tree view** with
   parent/child indenting, **follow mode** that keeps the selected pid
   in view, and a right-click menu — End task, Force kill,
   Suspend/Resume, priority ladder (renice), copy command line.
-- Six switchable themes (View → Theme): Dark, Green/Amber/Blue
-  phosphor, Mono, Light.
-- Refresh cadence 0.5 / 1 / 2 s (View → Refresh rate).
+- Six switchable themes (sidebar **Colors** button): Dark,
+  Green/Amber/Blue phosphor, Mono, Light.
+- Refresh cadence 0.5 / 1 / 2 s (sidebar **Settings** button).
 - **ZFS-aware memory accounting**: reclaimable ARC (size − c_min) is
   counted as cache, matching what btop reports, instead of the kernel's
   MemAvailable which ignores ARC entirely.
@@ -59,7 +65,7 @@ design.
 
 ```
 make            # -> ./evildojo-tmog
-make test       # 464 fixture-based unit checks, no root, no Qt needed
+make test       # 479 fixture-based unit checks, no root, no Qt needed
 make clean
 ```
 

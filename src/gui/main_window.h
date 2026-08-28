@@ -22,6 +22,9 @@ private slots:
     void on_sampled();
 
 private:
+    void pick_colors(QWidget* anchor); // theme popup above the button
+    void open_settings();              // modal dialog, same persisted keys
+
     Sampler* sampler_;
     QListWidget* nav_;
     QStackedWidget* pages_;

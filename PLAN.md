@@ -224,10 +224,10 @@ meters, and a glow/bloom on every lit element and trace.
         draw W vs limit via NVML; RAPL is root-only on this box)
   - [x] Mini row: GPU (name · clock, busy strip), Thermals (hottest °C
         strip vs 110°) — NPU skipped, none on this box
-- [ ] GUI: sidebar bottom-left Settings + Colors buttons (replace the
+- [x] GUI: sidebar bottom-left Settings + Colors buttons (replace the
       menubar): Colors = theme popup menu, Settings = dialog with
       refresh rate + theme, same persisted keys
-- [ ] --smoke-gui exercises SummaryPage + all six themes; README/HANDOFF
+- [x] --smoke-gui exercises SummaryPage + all six themes; README/HANDOFF
       refreshed; summary.webp gitignored
 
 ## Non-goals (deliberate)

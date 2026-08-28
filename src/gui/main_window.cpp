@@ -15,13 +15,18 @@
 
 #include <QActionGroup>
 #include <QApplication>
+#include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QListWidget>
 #include <QMenu>
-#include <QMenuBar>
+#include <QPushButton>
 #include <QStackedWidget>
 #include <QStatusBar>
+#include <QVBoxLayout>
 
 #include <cstdio>
 
@@ -34,51 +39,26 @@ MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
 
     sampler_ = new Sampler(this);
 
-    QMenu* view = menuBar()->addMenu("&View");
-    QMenu* themes = view->addMenu("&Theme");
-    QActionGroup* group = new QActionGroup(this);
-    group->setExclusive(true);
-    for (int i = 0; i < THEME_COUNT; ++i) {
-        QAction* a = themes->addAction(theme_name(static_cast<ThemeId>(i)));
-        a->setCheckable(true);
-        a->setActionGroup(group);
-        a->setChecked(i == current_theme());
-        connect(a, &QAction::triggered, this, [i]() {
-            set_theme(static_cast<ThemeId>(i), *qApp);
-            app_settings().set("theme", theme_slug(static_cast<ThemeId>(i)));
-            save_app_settings();
-        });
-    }
-
     long saved_ms = app_settings().get_int("refresh_ms", 1000);
     if (saved_ms < 250)
         saved_ms = 250;
     if (saved_ms > 10000)
         saved_ms = 10000;
-    QMenu* rate = view->addMenu("&Refresh rate");
-    static const int kRates[] = {500, 1000, 2000};
-    QActionGroup* rgroup = new QActionGroup(this);
-    rgroup->setExclusive(true);
-    for (size_t i = 0; i < sizeof kRates / sizeof kRates[0]; ++i) {
-        int ms = kRates[i];
-        QAction* a = rate->addAction(QString("%1 s").arg(ms / 1000.0));
-        a->setCheckable(true);
-        a->setActionGroup(rgroup);
-        a->setChecked(ms == saved_ms);
-        connect(a, &QAction::triggered, this, [this, ms]() {
-            sampler_->set_interval(ms);
-            app_settings().set_int("refresh_ms", ms);
-            save_app_settings();
-        });
-    }
 
     QWidget* central = new QWidget(this);
     QHBoxLayout* layout = new QHBoxLayout(central);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
 
-    nav_ = new QListWidget(central);
-    nav_->setFixedWidth(150);
+    // sidebar: page list on top, Settings + Colors at the bottom (the
+    // TMOG arrangement — no menubar)
+    QWidget* side = new QWidget(central);
+    side->setFixedWidth(150);
+    QVBoxLayout* sidev = new QVBoxLayout(side);
+    sidev->setContentsMargins(0, 0, 0, 0);
+    sidev->setSpacing(0);
+
+    nav_ = new QListWidget(side);
     nav_->addItem("Summary");
     nav_->addItem("CPU");
     nav_->addItem("Memory");
@@ -87,7 +67,19 @@ MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
     nav_->addItem("Thermals");
     nav_->addItem("Processes");
     nav_->addItem("System");
-    layout->addWidget(nav_);
+    sidev->addWidget(nav_, 1);
+
+    QPushButton* settings_btn = new QPushButton("Settings", side);
+    QPushButton* colors_btn = new QPushButton("Colors", side);
+    settings_btn->setFlat(true);
+    colors_btn->setFlat(true);
+    connect(settings_btn, &QPushButton::clicked, this,
+            [this]() { open_settings(); });
+    connect(colors_btn, &QPushButton::clicked, this,
+            [this, colors_btn]() { pick_colors(colors_btn); });
+    sidev->addWidget(settings_btn);
+    sidev->addWidget(colors_btn);
+    layout->addWidget(side);
 
     pages_ = new QStackedWidget(central);
     pages_->addWidget(new SummaryPage(sampler_, pages_));
@@ -111,6 +103,68 @@ MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
 
     connect(sampler_, &Sampler::sampled, this, &MainWindow::on_sampled);
     sampler_->start(static_cast<int>(saved_ms));
+}
+
+void MainWindow::pick_colors(QWidget* anchor) {
+    // built fresh per click so the checkmark tracks changes made in the
+    // Settings dialog too
+    QMenu menu(anchor);
+    QActionGroup group(&menu);
+    group.setExclusive(true);
+    for (int i = 0; i < THEME_COUNT; ++i) {
+        QAction* a = menu.addAction(theme_name(static_cast<ThemeId>(i)));
+        a->setCheckable(true);
+        a->setActionGroup(&group);
+        a->setChecked(i == current_theme());
+        connect(a, &QAction::triggered, this, [i]() {
+            set_theme(static_cast<ThemeId>(i), *qApp);
+            app_settings().set("theme", theme_slug(static_cast<ThemeId>(i)));
+            save_app_settings();
+        });
+    }
+    menu.exec(
+        anchor->mapToGlobal(QPoint(0, -menu.sizeHint().height() - 2)));
+}
+
+void MainWindow::open_settings() {
+    QDialog dlg(this);
+    dlg.setWindowTitle("Settings");
+    QFormLayout* form = new QFormLayout(&dlg);
+
+    QComboBox* theme_box = new QComboBox(&dlg);
+    for (int i = 0; i < THEME_COUNT; ++i)
+        theme_box->addItem(theme_name(static_cast<ThemeId>(i)));
+    theme_box->setCurrentIndex(current_theme());
+    form->addRow("Theme", theme_box);
+
+    static const int kRates[] = {500, 1000, 2000};
+    long cur_ms = app_settings().get_int("refresh_ms", 1000);
+    QComboBox* rate_box = new QComboBox(&dlg);
+    int cur_row = 1; // default 1 s if the saved value is not on the list
+    for (size_t i = 0; i < sizeof kRates / sizeof kRates[0]; ++i) {
+        rate_box->addItem(QString("%1 s").arg(kRates[i] / 1000.0));
+        if (kRates[i] == cur_ms)
+            cur_row = static_cast<int>(i);
+    }
+    rate_box->setCurrentIndex(cur_row);
+    form->addRow("Refresh rate", rate_box);
+
+    QDialogButtonBox* buttons = new QDialogButtonBox(
+        QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+    connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    form->addRow(buttons);
+
+    if (dlg.exec() != QDialog::Accepted)
+        return;
+
+    ThemeId id = static_cast<ThemeId>(theme_box->currentIndex());
+    set_theme(id, *qApp);
+    app_settings().set("theme", theme_slug(id));
+    int ms = kRates[rate_box->currentIndex()];
+    sampler_->set_interval(ms);
+    app_settings().set_int("refresh_ms", ms);
+    save_app_settings();
 }
 
 void MainWindow::on_sampled() {

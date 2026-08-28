@@ -6,17 +6,20 @@ anything those files already record.
 
 ## Where things stand (2026-08-28)
 
-ALL non-stretch phases (0–5) DONE — v0.1.0. 464 unit checks green,
-build warning-free, valgrind clean (see PLAN.md phase 5).
+ALL phases (0–6) DONE. 479 unit checks green, build warning-free,
+valgrind clean (see PLAN.md phase 5; phase 6 = Summary page).
 
-Working app: `./evildojo-tmog` = Qt 5.15 Widgets GUI, seven pages (CPU,
-Memory, Disks, Network, Thermals, Processes, System), 1 Hz sampler,
-right-click process actions (End task / Force kill / Suspend / Resume /
-priority ladder / copy cmdline), Tree + Follow toggles on the process
-list, View menu (six themes, 0.5/1/2 s refresh), settings persisted to
-~/.config/evildojo-tmog/. CLI: `--snapshot` (terminal dashboard),
-`--self-test` (all collectors live), `--smoke-gui` (offscreen check),
-`--version`.
+Working app: `./evildojo-tmog` = Qt 5.15 Widgets GUI, eight pages
+(Summary — the TMOG hero layout with gauge cluster / dual-axis CPU
+overview / glow traces — then CPU, Memory, Disks, Network, Thermals,
+Processes, System), 1 Hz sampler, right-click process actions (End
+task / Force kill / Suspend / Resume / priority ladder / copy
+cmdline), Tree + Follow toggles on the process list, sidebar Settings
+(dialog: theme + refresh 0.5/1/2 s) and Colors (theme popup) buttons —
+no menubar — settings persisted to ~/.config/evildojo-tmog/. NVIDIA
+GPU metrics via dlopen'd NVML (no link-time dep). CLI: `--snapshot`
+(terminal dashboard), `--self-test` (all collectors live),
+`--smoke-gui` (offscreen check), `--version`.
 
 Layout: `src/core/` zero-dep C++11 collectors (pure parsers over
 /proc + /sys, every one fixture-tested), `src/gui/` Qt frontend,
@@ -38,8 +41,9 @@ explains what/why, end with the Claude Co-Authored-By line.
 
 ## NEXT
 
-All planned non-stretch items are DONE through Phase 5 (v0.1.0:
-valgrind clean, README, .desktop template). What remains is stretch /
+All planned non-stretch items are DONE through Phase 6 (Summary page +
+TMOG visual identity: bloom traces, SegmentBar/Card, sidebar
+Settings/Colors replacing the menubar). What remains is stretch /
 optional — do only if the user asks:
 
 - Battery/RAPL page (box has neither readable unprivileged — low prio)
