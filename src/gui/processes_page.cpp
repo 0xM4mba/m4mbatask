@@ -1,5 +1,6 @@
 #include "gui/processes_page.h"
 
+#include "gui/app_settings.h"
 #include "gui/sampler.h"
 #include "gui/theme.h"
 
@@ -60,6 +61,12 @@ const struct {
 ProcessesPage::ProcessesPage(Sampler* sampler, QWidget* parent)
     : QWidget(parent), sampler_(sampler), sort_key_(tmog::SORT_CPU),
       descending_(true) {
+    long sk = app_settings().get_int("proc_sort", tmog::SORT_CPU);
+    if (sk >= 0 && sk <= tmog::SORT_STATE)
+        sort_key_ = static_cast<tmog::SortKey>(sk);
+    descending_ = app_settings().get_int(
+                      "proc_desc", default_descending(sort_key_) ? 1 : 0) != 0;
+
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->setContentsMargins(14, 14, 14, 14);
     layout->setSpacing(8);
@@ -104,6 +111,10 @@ ProcessesPage::ProcessesPage(Sampler* sampler, QWidget* parent)
     table_->setColumnWidth(COL_THREADS, 50);
     layout->addWidget(table_, 1);
 
+    // restore before the toggled->refresh connects, so this fires nothing
+    tree_->setChecked(app_settings().get_int("proc_tree", 0) != 0);
+    follow_->setChecked(app_settings().get_int("proc_follow", 0) != 0);
+
     table_->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(table_, &QTableWidget::customContextMenuRequested, this,
             &ProcessesPage::context_menu);
@@ -112,6 +123,14 @@ ProcessesPage::ProcessesPage(Sampler* sampler, QWidget* parent)
     connect(filter_, &QLineEdit::textChanged, this, &ProcessesPage::refresh);
     connect(tree_, &QCheckBox::toggled, this, &ProcessesPage::refresh);
     connect(follow_, &QCheckBox::toggled, this, &ProcessesPage::refresh);
+    connect(tree_, &QCheckBox::toggled, this, [](bool on) {
+        app_settings().set_int("proc_tree", on ? 1 : 0);
+        save_app_settings();
+    });
+    connect(follow_, &QCheckBox::toggled, this, [](bool on) {
+        app_settings().set_int("proc_follow", on ? 1 : 0);
+        save_app_settings();
+    });
     connect(sampler_, &Sampler::sampled, this, &ProcessesPage::refresh);
 }
 
@@ -207,6 +226,9 @@ void ProcessesPage::header_clicked(int column) {
         sort_key_ = key;
         descending_ = default_descending(key);
     }
+    app_settings().set_int("proc_sort", sort_key_);
+    app_settings().set_int("proc_desc", descending_ ? 1 : 0);
+    save_app_settings();
     refresh();
 }
 

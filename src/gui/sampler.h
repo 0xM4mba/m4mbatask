@@ -62,6 +62,9 @@ public:
     explicit Sampler(QObject* parent = 0);
 
     void start(int interval_ms);
+    // Live cadence change; rate math uses real elapsed time, so any
+    // interval yields correct per-second figures.
+    void set_interval(int interval_ms) { timer_.setInterval(interval_ms); }
 
     // Static facts (read once).
     tmog::CpuInfo cpuinfo;

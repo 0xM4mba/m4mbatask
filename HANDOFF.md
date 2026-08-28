@@ -37,11 +37,7 @@ explains what/why, end with the Claude Co-Authored-By line.
 
 ## NEXT — in this order (remaining PLAN.md items)
 
-1. **Settings persistence**: plain key=value in
-   `~/.config/evildojo-tmog/`; parser lives in core with a round-trip
-   unit test. Persist: theme, refresh rate, sort column/direction.
-2. **Refresh-rate control**: 0.5/1/2 s (Sampler::start interval).
-3. **Phase 5**: valgrind leak pass + startup time, README with build
+1. **Phase 5**: valgrind leak pass + startup time, README with build
    instructions, optional .desktop + own icon.
    Stretch (only if asked): battery/RAPL page, popout graphs,
    always-on-top, ncurses frontend.

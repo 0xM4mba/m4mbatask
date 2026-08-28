@@ -161,10 +161,15 @@ stay green at every checkbox. Live-system checks live behind
       stylesheet generated from the Theme struct, muted labels restyle
       through a [muted] property, graphs' secondary trace + ARC segment
       moved to theme().accent2; --smoke-gui applies all six palettes
-- [ ] Settings persistence (plain text config in ~/.config/evildojo-tmog) —
-      test: round-trip
-- [ ] Refresh-rate control (0.5/1/2s; original brags 60 FPS meters — we
-      make cadence configurable instead)
+- [x] Settings persistence (2026-08-28): core settings module (key=value
+      parse/serialize, deterministic order, '#' comments, first-'='
+      split; XDG settings_path; save creates the app dir) with parse +
+      int-fallback + exact round-trip + file round-trip tests. GUI
+      app_settings() singleton saves on every change. Persisted: theme,
+      refresh_ms, proc sort key/direction, tree, follow
+- [x] Refresh-rate control (2026-08-28): View → Refresh rate 0.5/1/2 s,
+      live via Sampler::set_interval (rate math is wall-clock based so
+      any cadence stays correct), persisted as refresh_ms
 - [ ] Popout graph windows (stretch)
 - [ ] Always-on-top toggle (stretch)
 

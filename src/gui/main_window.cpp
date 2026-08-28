@@ -1,5 +1,6 @@
 #include "gui/main_window.h"
 
+#include "gui/app_settings.h"
 #include "gui/cpu_page.h"
 #include "gui/disk_page.h"
 #include "gui/memory_page.h"
@@ -30,6 +31,8 @@ MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
     setWindowTitle("evildojo-tmog");
     resize(1100, 720);
 
+    sampler_ = new Sampler(this);
+
     QMenu* view = menuBar()->addMenu("&View");
     QMenu* themes = view->addMenu("&Theme");
     QActionGroup* group = new QActionGroup(this);
@@ -39,11 +42,34 @@ MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
         a->setCheckable(true);
         a->setActionGroup(group);
         a->setChecked(i == current_theme());
-        connect(a, &QAction::triggered, this,
-                [i]() { set_theme(static_cast<ThemeId>(i), *qApp); });
+        connect(a, &QAction::triggered, this, [i]() {
+            set_theme(static_cast<ThemeId>(i), *qApp);
+            app_settings().set("theme", theme_slug(static_cast<ThemeId>(i)));
+            save_app_settings();
+        });
     }
 
-    sampler_ = new Sampler(this);
+    long saved_ms = app_settings().get_int("refresh_ms", 1000);
+    if (saved_ms < 250)
+        saved_ms = 250;
+    if (saved_ms > 10000)
+        saved_ms = 10000;
+    QMenu* rate = view->addMenu("&Refresh rate");
+    static const int kRates[] = {500, 1000, 2000};
+    QActionGroup* rgroup = new QActionGroup(this);
+    rgroup->setExclusive(true);
+    for (size_t i = 0; i < sizeof kRates / sizeof kRates[0]; ++i) {
+        int ms = kRates[i];
+        QAction* a = rate->addAction(QString("%1 s").arg(ms / 1000.0));
+        a->setCheckable(true);
+        a->setActionGroup(rgroup);
+        a->setChecked(ms == saved_ms);
+        connect(a, &QAction::triggered, this, [this, ms]() {
+            sampler_->set_interval(ms);
+            app_settings().set_int("refresh_ms", ms);
+            save_app_settings();
+        });
+    }
 
     QWidget* central = new QWidget(this);
     QHBoxLayout* layout = new QHBoxLayout(central);
@@ -81,7 +107,7 @@ MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
     statusBar()->addPermanentWidget(status_, 1);
 
     connect(sampler_, &Sampler::sampled, this, &MainWindow::on_sampled);
-    sampler_->start(1000);
+    sampler_->start(static_cast<int>(saved_ms));
 }
 
 void MainWindow::on_sampled() {
@@ -111,7 +137,7 @@ void MainWindow::on_sampled() {
 
 int run(int& argc, char** argv, bool smoke) {
     QApplication app(argc, argv);
-    apply_theme(app);
+    set_theme(theme_from_slug(app_settings().get("theme", "dark")), app);
     MainWindow window(smoke ? 3 : 0);
     window.show();
     int rc = app.exec();

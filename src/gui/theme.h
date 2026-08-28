@@ -3,6 +3,8 @@
 
 #include <QColor>
 
+#include <string>
+
 class QApplication;
 
 namespace tmog_gui {
@@ -29,6 +31,8 @@ enum ThemeId {
 const Theme& theme(); // the active palette
 ThemeId current_theme();
 const char* theme_name(ThemeId id); // "Dark", "Green phosphor", ...
+const char* theme_slug(ThemeId id); // "dark", "green-phosphor", ... (config)
+ThemeId theme_from_slug(const std::string& slug); // unknown -> THEME_DARK
 
 // Restyle the whole application from the active palette (QPalette + the
 // regenerated stylesheet). Custom painters read theme() per paint, and

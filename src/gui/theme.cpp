@@ -72,6 +72,26 @@ const char* theme_name(ThemeId id) {
     return "?";
 }
 
+const char* theme_slug(ThemeId id) {
+    switch (id) {
+    case THEME_DARK:  return "dark";
+    case THEME_GREEN: return "green-phosphor";
+    case THEME_AMBER: return "amber-phosphor";
+    case THEME_BLUE:  return "blue-phosphor";
+    case THEME_MONO:  return "mono";
+    case THEME_LIGHT: return "light";
+    case THEME_COUNT: break;
+    }
+    return "dark";
+}
+
+ThemeId theme_from_slug(const std::string& slug) {
+    for (int i = 0; i < THEME_COUNT; ++i)
+        if (slug == theme_slug(static_cast<ThemeId>(i)))
+            return static_cast<ThemeId>(i);
+    return THEME_DARK;
+}
+
 void apply_theme(QApplication& app) {
     const Theme& t = theme();
     app.setStyle(QStyleFactory::create("Fusion"));
