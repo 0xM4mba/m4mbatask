@@ -135,13 +135,20 @@ stay green at every checkbox. Live-system checks live behind
       header, freq/governor/load footer (uptime lives in the status bar)
 - [x] Memory page v1: in-use graph + available/cached/buffers/swap readout
 - [ ] Memory page v2: composition breakdown + PSI pressure display
-- [ ] Disk page: per-device + unified throughput, capacity, model/type
-- [ ] Network page: per-interface rates + totals + link identity
-- [ ] Thermals page: hwmon sensors grouped by chip
+- [x] Disk page (2026-08-28): per-physical-disk dual-trace graphs (read
+      green / write amber, autoscaled), model/kind/capacity title, live
+      rates + busy%. loop/ram/zram/zd* (zvols) filtered out. Device list
+      fixed at first tick — hotplug needs an app restart for now
+- [x] Network page (2026-08-28): per-interface rx/tx graphs + totals,
+      kind/operstate/speed/MAC identity line; lo excluded; interface list
+      fixed at first tick (new veths need a restart)
+- [x] Thermals page (2026-08-28): hottest-sensor trend graph + all hwmon
+      readings (temps/fans/voltages) grouped by chip, refreshed in place
 - [ ] Battery/Energy page: RAPL watts + battery status (skip gracefully on
-      desktops without either)
-- [ ] System page: static inventory (CPU model, cores, memory, kernel,
-      distro, uptime)
+      desktops without either; this box has neither readable unprivileged —
+      low priority)
+- [x] System page (2026-08-28): hostname, distro, kernel/arch, CPU,
+      memory total, boot time, live uptime/load/task count
 - [ ] Theme engine: Dark default + Green/Amber/Blue phosphor + Mono + Light
       (dark-with-green-accent default shipped in v1; the switchable set and
       the Theme struct plumbing for it remain)

@@ -1,11 +1,15 @@
 #include "gui/main_window.h"
 
 #include "gui/cpu_page.h"
+#include "gui/disk_page.h"
 #include "gui/memory_page.h"
+#include "gui/net_page.h"
 #include "gui/processes_page.h"
 #include "gui/run.h"
 #include "gui/sampler.h"
+#include "gui/system_page.h"
 #include "gui/theme.h"
+#include "gui/thermals_page.h"
 
 #include <QApplication>
 #include <QHBoxLayout>
@@ -34,13 +38,21 @@ MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
     nav_->setFixedWidth(150);
     nav_->addItem("CPU");
     nav_->addItem("Memory");
+    nav_->addItem("Disks");
+    nav_->addItem("Network");
+    nav_->addItem("Thermals");
     nav_->addItem("Processes");
+    nav_->addItem("System");
     layout->addWidget(nav_);
 
     pages_ = new QStackedWidget(central);
     pages_->addWidget(new CpuPage(sampler_, pages_));
     pages_->addWidget(new MemoryPage(sampler_, pages_));
+    pages_->addWidget(new DiskPage(sampler_, pages_));
+    pages_->addWidget(new NetPage(sampler_, pages_));
+    pages_->addWidget(new ThermalsPage(sampler_, pages_));
     pages_->addWidget(new ProcessesPage(sampler_, pages_));
+    pages_->addWidget(new SystemPage(sampler_, pages_));
     layout->addWidget(pages_, 1);
 
     setCentralWidget(central);

@@ -23,6 +23,8 @@ MAIN_OBJ  := src/main.o
 GUI_SRCS     := $(filter-out src/gui/moc_%,$(wildcard src/gui/*.cpp))
 GUI_MOC_HDRS := src/gui/sampler.h src/gui/graph_widget.h src/gui/cpu_page.h \
                 src/gui/memory_page.h src/gui/processes_page.h \
+                src/gui/disk_page.h src/gui/net_page.h \
+                src/gui/thermals_page.h src/gui/system_page.h \
                 src/gui/main_window.h
 GUI_MOC_SRCS := $(patsubst src/gui/%.h,src/gui/moc_%.cpp,$(GUI_MOC_HDRS))
 GUI_OBJS     := $(GUI_SRCS:.cpp=.o) $(GUI_MOC_SRCS:.cpp=.o)
