@@ -4,7 +4,7 @@ Read this first in a fresh session, then `PLAN.md` (roadmap, source of
 truth) and `docs/RECON.md` (original-binary analysis). Do not re-derive
 anything those files already record.
 
-## Where things stand (2026-08-28)
+## Where things stand (2026-08-29)
 
 ALL phases (0–6) DONE. 499 unit checks green, build warning-free,
 valgrind clean (see PLAN.md phase 5; phase 6 = Summary page).
@@ -24,6 +24,12 @@ GPU metrics via dlopen'd NVML (no link-time dep). CLI: `--snapshot`
 Layout: `src/core/` zero-dep C++11 collectors (pure parsers over
 /proc + /sys, every one fixture-tested), `src/gui/` Qt frontend,
 `tests/` plain-assert suite + FixtureFS temp-tree helper.
+
+## Post-phase-6 fixes
+
+- 2026-08-29 — the headline temperature is the CPU package sensor
+  (`tmog::select_cpu_temp()`), not the hottest hwmon reading, which was
+  an NVMe drive and disagreed with btop. See the invariant below.
 
 ## Commands
 
