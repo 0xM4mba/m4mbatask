@@ -97,3 +97,18 @@ platform-plugin allocation. Cold start to first sample ≈ 0.3 s.
 Windows/macOS, licensing/update checks, internet benchmarks, the disk
 space scanner, and AppImage packaging. Services/Users pages are
 skipped (no libsystemd/D-Bus dependency).
+
+## License
+
+MIT — see [LICENSE](LICENSE). Copyright © 2026 darkmage of evildojo
+(Michael Bell).
+
+## Credits and trademarks
+
+"Task Manager OG" / TMOG is Dave Plummer's ([@davepl1968](
+https://github.com/davepl)) product, and this project is neither
+affiliated with nor endorsed by him — it exists because the official
+build will not start on older Linux boxes. Only the feature list and
+on-screen behavior were learned from the shipped AppImage; no upstream
+code, artwork, or other assets are copied or redistributed here, and
+none are included in this repository.
