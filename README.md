@@ -16,6 +16,11 @@ make
 ./evildojo-tmog
 ```
 
+![evildojo-tmog Summary page: LED gauge cluster for CPU, clock, temperature and GPU, a dual-axis CPU overview graph, top processes by CPU, a full-width memory row, and mini panels for disks, network, energy, GPU and thermals](docs/screenshot-summary.png)
+
+<sub>Summary page, Dark theme — 12-thread i5-12400, 125 GiB RAM behind a
+ZFS ARC, RTX 3060 read through NVML.</sub>
+
 ## What you get
 
 - Eight pages: **Summary** (the TMOG hero layout — LED gauge cluster,
