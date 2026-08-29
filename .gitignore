@@ -1,5 +1,7 @@
-# Extracted proprietary AppImage contents -- never commit
+# Proprietary upstream assets -- never commit, never redistribute
+TMOG-Task-Manager-Linux-x86_64.AppImage
 squashfs-root/
+summary.webp
 
 # Build artifacts
 *.o
@@ -7,4 +9,3 @@ squashfs-root/
 src/gui/moc_*.cpp
 evildojo-tmog
 run-tests
-summary.webp
