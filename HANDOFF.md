@@ -30,6 +30,8 @@ Layout: `src/core/` zero-dep C++11 collectors (pure parsers over
 - 2026-08-29 — the headline temperature is the CPU package sensor
   (`tmog::select_cpu_temp()`), not the hottest hwmon reading, which was
   an NVMe drive and disagreed with btop. See the invariant below.
+  User confirmed it live on the desktop (2026-08-29): Thermals now
+  matches btop.
 
 ## Commands
 

@@ -157,7 +157,8 @@ stay green at every checkbox. Live-system checks live behind
         Hottest was an NVMe drive 30° above the CPU and disagreed with
         btop; the graph, the Summary Temp gauge and the overview temp
         trace all follow the package now, and the tracked sensor is bold
-        in the Thermals list
+        in the Thermals list. Verified live by the user against btop
+        (2026-08-29)
 - [ ] Battery/Energy page: RAPL watts + battery status (skip gracefully on
       desktops without either; this box has neither readable unprivileged —
       low priority)
