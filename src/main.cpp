@@ -261,6 +261,14 @@ int self_test() {
     else
         t.ok("hwmon", "%zu readings", sensors.size());
 
+    // the headline temperature -- compare against btop's CPU reading
+    tmog::CpuTemp cpu_temp = tmog::select_cpu_temp(sensors);
+    if (!cpu_temp.ok)
+        t.warn("cpu temp", "no cpu sensor (falls back to hottest)");
+    else
+        t.ok("cpu temp", "%.1f C (%s %s)", cpu_temp.value_c,
+             cpu_temp.chip.c_str(), cpu_temp.label.c_str());
+
     tmog::Battery bat = tmog::read_battery();
     if (!bat.present)
         t.warn("battery", "none (desktop)");

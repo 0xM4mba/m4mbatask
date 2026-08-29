@@ -23,8 +23,9 @@ make
   mini panels for disks/network/energy/GPU/thermals), **CPU**
   (aggregate + per-core grid, freq/governor), **Memory** (in-use
   graph, stacked composition bar, PSI pressure), **Disks** and
-  **Network** (per-device dual-trace rate graphs), **Thermals** (hwmon
-  temps/fans/voltages), **Processes**, **System**.
+  **Network** (per-device dual-trace rate graphs), **Thermals**
+  (CPU-package trend graph + every hwmon temp/fan/voltage),
+  **Processes**, **System**.
 - **NVIDIA GPU** metrics (busy %, VRAM, clock, power draw/limit) via
   NVML loaded with `dlopen` at runtime — no build-time dependency, and
   boxes without the driver just show a dash.
@@ -65,7 +66,7 @@ design.
 
 ```
 make            # -> ./evildojo-tmog
-make test       # 479 fixture-based unit checks, no root, no Qt needed
+make test       # 499 fixture-based unit checks, no root, no Qt needed
 make clean
 ```
 

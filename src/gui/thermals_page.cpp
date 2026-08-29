@@ -41,8 +41,11 @@ ThermalsPage::ThermalsPage(Sampler* sampler, QWidget* parent)
     outer->addWidget(header);
 
     graph_ = new GraphWidget(this);
-    graph_->set_label("hottest sensor");
-    graph_->set_history(&sampler_->hottest_history);
+    // CPU package, not the hottest sensor -- the NVMe drives run far
+    // hotter than the CPU and drowned out the trend. Caption is replaced
+    // with the real sensor name on the first sample.
+    graph_->set_label("cpu temperature");
+    graph_->set_history(&sampler_->cpu_temp_history);
     graph_->set_autoscale(80.0); // °C; scale grows past 80 if needed
     graph_->set_unit(GraphWidget::Celsius);
     graph_->setMinimumHeight(140);
@@ -65,6 +68,11 @@ ThermalsPage::ThermalsPage(Sampler* sampler, QWidget* parent)
 
 void ThermalsPage::build_rows() {
     const std::vector<tmog::HwmonReading>& s = sampler_->sensors;
+    const tmog::CpuTemp& cpu = sampler_->cpu_temp;
+    graph_->set_label(cpu.ok ? QString::fromUtf8("%1 · %2")
+                                   .arg(QString::fromStdString(cpu.chip))
+                                   .arg(QString::fromStdString(cpu.label))
+                             : QString("hottest sensor (no cpu sensor)"));
     std::string last_chip;
     for (size_t i = 0; i < s.size(); ++i) {
         QLabel* chip = new QLabel(
@@ -75,6 +83,13 @@ void ThermalsPage::build_rows() {
         QLabel* label = new QLabel(QString::fromStdString(s[i].label), this);
         QLabel* value = new QLabel(this);
         value->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        // mark the one sensor the graph above is tracking
+        if (cpu.ok && s[i].chip == cpu.chip && s[i].sensor == cpu.sensor) {
+            QFont bold = label->font();
+            bold.setBold(true);
+            label->setFont(bold);
+            value->setFont(bold);
+        }
         int row = static_cast<int>(i);
         grid_->addWidget(chip, row, 0);
         grid_->addWidget(label, row, 1);

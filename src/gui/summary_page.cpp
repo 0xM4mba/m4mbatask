@@ -243,7 +243,7 @@ SummaryPage::SummaryPage(Sampler* sampler, QWidget* parent)
     overview_card_->body()->addWidget(legend);
     overview_ = new OverviewGraph(&sampler_->cpu_total_history,
                                   &sampler_->kernel_history,
-                                  &sampler_->hottest_history, this);
+                                  &sampler_->cpu_temp_history, this);
     overview_card_->body()->addWidget(overview_, 1);
     QHBoxLayout* ofoot = new QHBoxLayout;
     QLabel* oleft = new QLabel(
@@ -345,6 +345,9 @@ SummaryPage::SummaryPage(Sampler* sampler, QWidget* parent)
 
 void SummaryPage::refresh() {
     Sampler* s = sampler_;
+    // headline temperature = CPU package (what btop calls CPU temp);
+    // hottest-of-everything only stands in when no CPU sensor exists
+    const double cpu_c = s->cpu_temp.ok ? s->cpu_temp.value_c : s->hottest_c;
 
     // gauges
     g_cpu_->set_fraction(s->cpu_total_pct / 100.0);
@@ -355,8 +358,8 @@ void SummaryPage::refresh() {
         v_clock_->setText(
             QString("%1 GHz").arg(s->cpufreq.cur_khz_avg / 1e6, 0, 'f', 2));
     }
-    g_temp_->set_fraction(s->hottest_c / kTempScale);
-    v_temp_->setText(QString::fromUtf8("%1 °C").arg(s->hottest_c, 0, 'f', 1));
+    g_temp_->set_fraction(cpu_c / kTempScale);
+    v_temp_->setText(QString::fromUtf8("%1 °C").arg(cpu_c, 0, 'f', 1));
     if (s->gpu.ok) {
         g_gpu_->set_fraction(s->gpu.busy_pct / 100.0);
         v_gpu_->setText(QString("%1%").arg(s->gpu.busy_pct, 0, 'f', 0));
@@ -471,20 +474,31 @@ void SummaryPage::refresh() {
         gpu_strip_->set_fraction(0);
     }
 
-    // thermals
+    // thermals -- CPU package headlines, hottest sensor rides the subline
     const tmog::HwmonReading* hottest = 0;
     for (size_t i = 0; i < s->sensors.size(); ++i)
         if (s->sensors[i].kind == 't' &&
             (!hottest || s->sensors[i].value > hottest->value))
             hottest = &s->sensors[i];
     thermal_card_->value_label()->setText(
-        QString::fromUtf8("%1 °C").arg(s->hottest_c, 0, 'f', 1));
-    thermal_line_->setText(
-        hottest ? QString::fromUtf8("%1 · %2")
-                      .arg(hottest->chip.c_str())
-                      .arg(hottest->label.c_str())
-                : QString("no temperature sensors"));
-    thermal_strip_->set_fraction(s->hottest_c / kTempScale);
+        QString::fromUtf8("%1 °C").arg(cpu_c, 0, 'f', 1));
+    QString thermal_line;
+    if (s->cpu_temp.ok)
+        thermal_line = QString::fromUtf8("%1 · %2")
+                           .arg(s->cpu_temp.chip.c_str())
+                           .arg(s->cpu_temp.label.c_str());
+    else if (hottest)
+        thermal_line = QString::fromUtf8("hottest · %1 · %2")
+                           .arg(hottest->chip.c_str())
+                           .arg(hottest->label.c_str());
+    else
+        thermal_line = QString("no temperature sensors");
+    if (s->cpu_temp.ok && hottest && hottest->value > s->cpu_temp.value_c)
+        thermal_line += QString::fromUtf8(" · hot %1 °C %2")
+                            .arg(hottest->value, 0, 'f', 1)
+                            .arg(hottest->label.c_str());
+    thermal_line_->setText(thermal_line);
+    thermal_strip_->set_fraction(cpu_c / kTempScale);
 }
 
 } // namespace tmog_gui

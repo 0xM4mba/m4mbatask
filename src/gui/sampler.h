@@ -86,7 +86,8 @@ public:
     std::vector<double> core_pcts;
     std::vector<tmog::ProcessRow> rows; // empty until the second tick
     std::vector<tmog::HwmonReading> sensors;
-    double hottest_c;
+    double hottest_c;         // any sensor, usually an NVMe drive
+    tmog::CpuTemp cpu_temp;   // the headline temperature (package sensor)
 
     // Histories/live devices are allocated on the first tick and never
     // reallocated, so widgets may hold pointers into them.
@@ -94,6 +95,8 @@ public:
     tmog::History kernel_history;
     tmog::History mem_history;
     tmog::History hottest_history;
+    tmog::History cpu_temp_history; // falls back to hottest_c when the
+                                    // box has no CPU sensor
     std::vector<tmog::History> core_histories;
     std::vector<DiskLive> disks;
     std::vector<NetLive> nets;

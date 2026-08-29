@@ -6,7 +6,7 @@ anything those files already record.
 
 ## Where things stand (2026-08-28)
 
-ALL phases (0–6) DONE. 479 unit checks green, build warning-free,
+ALL phases (0–6) DONE. 499 unit checks green, build warning-free,
 valgrind clean (see PLAN.md phase 5; phase 6 = Summary page).
 
 Working app: `./evildojo-tmog` = Qt 5.15 Widgets GUI, eight pages
@@ -65,6 +65,12 @@ optional — do only if the user asks:
   ZFS ARC; kernel MemAvailable ignores it; user checks against btop
   1.4.7, which counts full ARC — our size−c_min reads ~3 GiB higher).
 - Process CPU% = percent of TOTAL machine capacity (Windows TM style).
+- The headline temperature (Thermals graph, Summary Temp gauge, overview
+  temp trace, Summary Thermals card) is the CPU package via
+  `tmog::select_cpu_temp()` — coretemp "Package id 0" on this box, which
+  is what btop shows. Never headline the hottest sensor: the NVMe drives
+  run ~30 °C hotter and hid the CPU trend. `hottest_c` still feeds the
+  Summary subline and is the fallback when a box has no CPU sensor.
 - Action APIs reject pid <= 0 (kill(0)/kill(-1) broadcast hazard).
 - `squashfs-root/` (extracted proprietary AppImage) stays gitignored and
   uncommitted. Re-extract: `unsquashfs -offset 944632 -d squashfs-root

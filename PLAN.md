@@ -149,8 +149,15 @@ stay green at every checkbox. Live-system checks live behind
 - [x] Network page (2026-08-28): per-interface rx/tx graphs + totals,
       kind/operstate/speed/MAC identity line; lo excluded; interface list
       fixed at first tick (new veths need a restart)
-- [x] Thermals page (2026-08-28): hottest-sensor trend graph + all hwmon
+- [x] Thermals page (2026-08-28): CPU-package trend graph + all hwmon
       readings (temps/fans/voltages) grouped by chip, refreshed in place
+  - [x] `select_cpu_temp()` (2026-08-29): headline temperature is the CPU
+        package (coretemp "Package id 0", AMD Tctl/Tdie, ARM cpu_thermal,
+        hottest core, acpitz — in that order), not the hottest sensor.
+        Hottest was an NVMe drive 30° above the CPU and disagreed with
+        btop; the graph, the Summary Temp gauge and the overview temp
+        trace all follow the package now, and the tracked sensor is bold
+        in the Thermals list
 - [ ] Battery/Energy page: RAPL watts + battery status (skip gracefully on
       desktops without either; this box has neither readable unprivileged —
       low priority)
@@ -215,7 +222,7 @@ meters, and a glow/bloom on every lit element and trace.
 - [x] GUI: SummaryPage (nav "Summary", first + default landing)
   - [x] Gauge cluster: CPU / Clock / Temp / GPU vertical bars + values
   - [x] CPU Overview card: triple glow trace — utilization green +
-        kernel red on 0–100% left axis, hottest temp amber on 0–110°
+        kernel red on 0–100% left axis, CPU package temp amber on 0–110°
         right axis; legend; logical-processor + governor footer
   - [x] Top CPU processes card: top 12 by CPU (PID, name, CPU%, mem),
         process total in the header
@@ -224,8 +231,9 @@ meters, and a glow/bloom on every lit element and trace.
   - [x] Mini row: Disks (aggregate R/W, busiest-disk util strip),
         Network (aggregate R/S, strip vs rolling max), Energy (GPU power
         draw W vs limit via NVML; RAPL is root-only on this box)
-  - [x] Mini row: GPU (name · clock, busy strip), Thermals (hottest °C
-        strip vs 110°) — NPU skipped, none on this box
+  - [x] Mini row: GPU (name · clock, busy strip), Thermals (CPU package
+        °C strip vs 110°, hottest sensor on the subline) — NPU skipped,
+        none on this box
 - [x] GUI: sidebar bottom-left Settings + Colors buttons (replace the
       menubar): Colors = theme popup menu, Settings = dialog with
       refresh rate + theme, same persisted keys

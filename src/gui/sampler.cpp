@@ -23,7 +23,7 @@ Sampler::Sampler(QObject* parent)
     : QObject(parent), cpu_total_pct(0), cpu_kernel_pct(0), hottest_c(0),
       cpu_total_history(kHistoryLen), kernel_history(kHistoryLen),
       mem_history(kHistoryLen), hottest_history(kHistoryLen),
-      has_prev_(false) {
+      cpu_temp_history(kHistoryLen), has_prev_(false) {
     cpuinfo = tmog::read_cpuinfo();
     sysinfo = tmog::read_system_info();
     elapsed_.start();
@@ -141,8 +141,11 @@ void Sampler::tick() {
     for (size_t i = 0; i < sensors.size(); ++i)
         if (sensors[i].kind == 't' && sensors[i].value > hottest_c)
             hottest_c = sensors[i].value;
-    if (!sensors.empty())
+    cpu_temp = tmog::select_cpu_temp(sensors);
+    if (!sensors.empty()) {
         hottest_history.push(hottest_c);
+        cpu_temp_history.push(cpu_temp.ok ? cpu_temp.value_c : hottest_c);
+    }
 
     if (has_prev_ && cur.ok && cpu_prev_.ok) {
         cpu_total_pct = tmog::cpu_percent(cpu_prev_.aggregate, cur.aggregate);
