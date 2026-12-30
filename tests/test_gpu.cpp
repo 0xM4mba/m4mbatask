@@ -48,6 +48,45 @@ void test_nvml_live() {
     CHECK(again.ok == s.ok);
 }
 
+void test_drm_gpu_fixture() {
+    CHECK(tmog::drm_vendor_name("0x1002\n") == "AMD");
+    CHECK(tmog::drm_vendor_name("0x8086") == "Intel");
+    CHECK(tmog::drm_vendor_name("0x10de") == "NVIDIA");
+    CHECK(tmog::drm_vendor_name("0x9999") == "GPU");
+
+    FixtureFS fx;
+    fx.add("drm/card0/device/vendor", "0x1002\n");
+    fx.add("drm/card0/device/device", "0x73df\n");
+    fx.add("drm/card0/device/gpu_busy_percent", "42\n");
+    fx.add("drm/card0/device/mem_info_vram_used", "2147483648\n");
+    fx.add("drm/card0/device/mem_info_vram_total", "8589934592\n");
+    fx.add("drm/card0/device/hwmon/hwmon3/temp1_input", "63000\n");
+    fx.add("drm/card0/device/hwmon/hwmon3/power1_average", "125000000\n");
+    fx.add("drm/card0/device/hwmon/hwmon3/power1_cap", "200000000\n");
+    fx.add("drm/card0/device/hwmon/hwmon3/freq1_input", "1850000000\n");
+    // non-card entries must be skipped
+    fx.add("drm/card0-DP-1/status", "connected\n");
+    fx.add("drm/renderD128/dev", "226:128\n");
+
+    std::vector<tmog::DrmGpuInfo> gpus =
+        tmog::discover_drm_gpus(fx.root() + "/drm");
+    CHECK(gpus.size() == 1);
+    CHECK(gpus[0].card == "card0");
+    CHECK(gpus[0].name == "AMD Graphics (card0 · 0x73df)");
+
+    tmog::GpuSample s = tmog::read_drm_gpu(gpus[0]);
+    CHECK(s.ok);
+    CHECK(s.source == "DRM");
+    CHECK(near_eq(s.busy_pct, 42.0));
+    CHECK(near_eq(s.vram_pct, 25.0));
+    CHECK(near_eq(s.vram_used_mb, 2048.0));
+    CHECK(near_eq(s.vram_total_mb, 8192.0));
+    CHECK(near_eq(s.temp_c, 63.0));
+    CHECK(near_eq(s.power_w, 125.0));
+    CHECK(near_eq(s.power_limit_w, 200.0));
+    CHECK(s.clock_mhz == 1850);
+}
+
 void test_kernel_percent() {
     tmog::CpuTimes prev, cur;
     prev.user = 100;
@@ -73,5 +112,6 @@ void run_tests_gpu() {
     test_parse_information();
     test_read_info_fixture();
     test_nvml_live();
+    test_drm_gpu_fixture();
     test_kernel_percent();
 }

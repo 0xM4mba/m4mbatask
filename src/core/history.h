@@ -20,6 +20,11 @@ public:
             ++count_;
     }
 
+    void clear() {
+        head_ = 0;
+        count_ = 0;
+    }
+
     size_t size() const { return count_; }
     size_t capacity() const { return buf_.size(); }
     bool empty() const { return count_ == 0; }

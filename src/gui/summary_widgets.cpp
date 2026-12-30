@@ -114,10 +114,24 @@ void Card::paintEvent(QPaintEvent*) {
     const Theme& t = theme();
     QRectF r = QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5);
     QColor border = accent_;
-    border.setAlpha(115);
+    border.setAlpha(105);
     p.setPen(border);
-    p.setBrush(mix(t.base, accent_, 0.05));
+    p.setBrush(mix(t.base, accent_, 0.06));
     p.drawRoundedRect(r, 8, 8);
+
+    // Subtle anime/HUD corner tick accents (top-left and bottom-right)
+    QColor corner = accent_;
+    corner.setAlpha(200);
+    p.setPen(QPen(corner, 1.6));
+    const double len = 10.0;
+    p.drawLine(QPointF(r.left() + 6, r.top() + 1.0),
+               QPointF(r.left() + 6 + len, r.top() + 1.0));
+    p.drawLine(QPointF(r.left() + 1.0, r.top() + 6),
+               QPointF(r.left() + 1.0, r.top() + 6 + len));
+    p.drawLine(QPointF(r.right() - 6, r.bottom() - 1.0),
+               QPointF(r.right() - 6 - len, r.bottom() - 1.0));
+    p.drawLine(QPointF(r.right() - 1.0, r.bottom() - 6),
+               QPointF(r.right() - 1.0, r.bottom() - 6 - len));
 }
 
 } // namespace tmog_gui

@@ -22,12 +22,42 @@ QString human_size(unsigned long long bytes) {
 Sampler::Sampler(QObject* parent)
     : QObject(parent), cpu_total_pct(0), cpu_kernel_pct(0), hottest_c(0),
       cpu_total_history(kHistoryLen), kernel_history(kHistoryLen),
-      mem_history(kHistoryLen), hottest_history(kHistoryLen),
-      cpu_temp_history(kHistoryLen), has_prev_(false) {
+      mem_history(kHistoryLen), gpu_busy_history(kHistoryLen),
+      gpu_vram_history(kHistoryLen), gpu_temp_history(kHistoryLen),
+      hottest_history(kHistoryLen), cpu_temp_history(kHistoryLen),
+      use_nvml_(false), selected_gpu_(0), has_prev_(false) {
     cpuinfo = tmog::read_cpuinfo();
     sysinfo = tmog::read_system_info();
+    init_gpus();
     elapsed_.start();
     connect(&timer_, &QTimer::timeout, this, &Sampler::tick);
+}
+
+void Sampler::init_gpus() {
+    gpu_names_.clear();
+    selected_gpu_ = 0;
+    if (nvml_.available()) {
+        use_nvml_ = true;
+        gpu_names_ = nvml_.device_names();
+        return;
+    }
+    use_nvml_ = false;
+    drm_gpus_ = tmog::discover_drm_gpus();
+    for (size_t i = 0; i < drm_gpus_.size(); ++i)
+        gpu_names_.push_back(drm_gpus_[i].name);
+}
+
+void Sampler::set_selected_gpu(int index) {
+    if (index < 0 || index >= static_cast<int>(gpu_names_.size()))
+        return;
+    if (index == selected_gpu_)
+        return;
+    selected_gpu_ = index;
+    if (use_nvml_)
+        nvml_.select_device(index);
+    gpu_busy_history.clear();
+    gpu_vram_history.clear();
+    gpu_temp_history.clear();
 }
 
 void Sampler::start(int interval_ms) {
@@ -82,7 +112,20 @@ void Sampler::tick() {
     mem_comp = tmog::mem_composition(mem, arc.ok ? arc.size_bytes / 1024 : 0);
     tmog::apply_zfs_arc(mem, arc);
     psi_mem = tmog::read_pressure("memory");
-    gpu = nvml_.read();
+    if (use_nvml_) {
+        gpu = nvml_.read();
+    } else if (selected_gpu_ >= 0 &&
+               selected_gpu_ < static_cast<int>(drm_gpus_.size())) {
+        gpu = tmog::read_drm_gpu(drm_gpus_[selected_gpu_]);
+    } else {
+        gpu = tmog::GpuSample();
+    }
+    if (gpu.ok) {
+        gpu_busy_history.push(gpu.busy_pct);
+        gpu_vram_history.push(gpu.vram_pct);
+        if (gpu.temp_c > 0)
+            gpu_temp_history.push(gpu.temp_c);
+    }
     load = tmog::read_loadavg();
     uptime = tmog::read_uptime();
     cpufreq = tmog::read_cpufreq();

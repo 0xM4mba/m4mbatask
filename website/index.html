@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="tokyo-night">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="M4mbaTask — Cute, fast, open-source Linux system and process monitor with GPU telemetry, Tokyo Night &amp; anime themes.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>M4mbaTask — タスクマネージャー</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient floating sakura / sparkle particles (pure CSS) -->
+  <div class="sky-effects" aria-hidden="true">
+    <span class="petal p1"></span>
+    <span class="petal p2"></span>
+    <span class="petal p3"></span>
+    <span class="petal p4"></span>
+    <span class="petal p5"></span>
+    <span class="petal p6"></span>
+  </div>
+
+  <!-- Live New Version Notification Banner -->
+  <div id="update-banner" class="update-banner hidden" role="status" aria-live="polite">
+    <span class="banner-badge">NEW RELEASE</span>
+    <span id="update-banner-text">A new version of M4mbaTask is out!</span>
+    <a id="update-banner-link" href="#download" class="banner-link">Download ↓</a>
+    <button id="update-banner-close" type="button" class="banner-close" aria-label="Dismiss notification">×</button>
+  </div>
+
+  <!-- Navigation Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="logo.png" alt="M4mbaTask logo" width="38" height="38" class="nav-logo">
+      <div class="brand-text">
+        <span class="brand-name">M4mbaTask</span>
+        <span class="brand-jp">タスクマネージャー</span>
+      </div>
+    </div>
+
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="#download">Download</a>
+      <a href="#features">Features</a>
+      <a href="#opensource">Open Source</a>
+      <a href="https://github.com/0xM4mba/m4mbatask" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </nav>
+
+    <div class="theme-switcher" role="group" aria-label="Preview theme">
+      <button type="button" class="theme-dot dot-tokyo active" data-set-theme="tokyo-night" title="Tokyo Night" aria-label="Tokyo Night theme"></button>
+      <button type="button" class="theme-dot dot-sakura" data-set-theme="sakura" title="Sakura Anime" aria-label="Sakura Anime theme"></button>
+      <button type="button" class="theme-dot dot-cyber" data-set-theme="cyberpunk" title="Cyberpunk Neo" aria-label="Cyberpunk Neo theme"></button>
+      <button type="button" class="theme-dot dot-eva" data-set-theme="eva01" title="Eva-01" aria-label="Eva-01 theme"></button>
+      <button type="button" class="theme-dot dot-miku" data-set-theme="miku" title="Miku Cyber" aria-label="Miku Cyber theme"></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-card hud-card">
+        <div class="hero-content">
+          <div class="version-pill">
+            <span class="status-dot"></span>
+            <span id="version-label">Latest: v0.1.0</span>
+          </div>
+          <h1>
+            Meet <span class="accent-grad">M4mbaTask</span>
+          </h1>
+          <p class="hero-sub-jp">かわいくて高速な Linux タスクマネージャー ✦</p>
+          <p class="hero-desc">
+            A lightweight, zero-bloat C++ &amp; Qt 5 system monitor crafted with Tokyo Night
+            and anime aesthetics. Live CPU, GPU (NVIDIA NVML &amp; AMD/Intel DRM), Memory,
+            Disks, Network, Thermals, and Process control — all in one cute package.
+          </p>
+          <div class="hero-actions">
+            <a href="#download" class="btn btn-primary">Download Now ↓</a>
+            <a href="https://github.com/0xM4mba/m4mbatask" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">View Source on GitHub</a>
+          </div>
+        </div>
+
+        <div class="hero-mascot">
+          <div class="logo-aura"></div>
+          <img src="logo-512.png" alt="M4mbaTask kawaii snake mascot holding a checklist" width="240" height="240" class="hero-logo">
+          <span class="sparkle s1" aria-hidden="true">✦</span>
+          <span class="sparkle s2" aria-hidden="true">✧</span>
+          <span class="sparkle s3" aria-hidden="true">♡</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download Section -->
+    <section id="download" class="section">
+      <div class="section-head">
+        <span class="section-tag">DOWNLOAD // ダウンロード</span>
+        <h2>Get M4mbaTask</h2>
+        <p id="release-meta" class="section-sub">Checking GitHub Releases for the latest version…</p>
+      </div>
+
+      <div class="download-grid">
+        <article class="dl-card hud-card">
+          <div class="dl-badge">RECOMMENDED</div>
+          <h3>Linux AppImage</h3>
+          <p class="dl-platform">Universal x86_64 · Zero install required</p>
+          <p class="dl-detail">Self-contained binary with bundled Qt 5 libs and embedded kawaii snake icon. Works with Gear Lever &amp; AppImageLauncher.</p>
+          <a id="dl-appimage" href="https://github.com/0xM4mba/m4mbatask/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary dl-btn">Download .AppImage</a>
+        </article>
+
+        <article class="dl-card hud-card">
+          <div class="dl-badge badge-alt">NATIVE PACKAGE</div>
+          <h3>Debian / Ubuntu</h3>
+          <p class="dl-platform">.deb package · amd64</p>
+          <p class="dl-detail">Installs straight into your system menu with automatic icon &amp; desktop cache setup via postinst.</p>
+          <a id="dl-deb" href="https://github.com/0xM4mba/m4mbatask/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-secondary dl-btn">Download .deb</a>
+        </article>
+
+        <article class="dl-card hud-card dl-soon">
+          <div class="dl-badge badge-soon">COMING SOON</div>
+          <h3>Windows</h3>
+          <p class="dl-platform">.exe installer · In planning</p>
+          <p class="dl-detail">Native Win32/PDH/DXGI collector port is on the roadmap. Stay tuned for future releases!</p>
+          <button type="button" class="btn btn-disabled dl-btn" disabled>Coming Soon ✦</button>
+        </article>
+      </div>
+
+      <!-- Auto-updating Release Notes Box -->
+      <div id="release-notes-card" class="notes-card hud-card hidden">
+        <div class="notes-head">
+          <span class="notes-title" id="notes-title">Release Notes</span>
+          <a id="notes-link" href="https://github.com/0xM4mba/m4mbatask/releases" target="_blank" rel="noopener noreferrer" class="notes-link">Full release on GitHub ↗</a>
+        </div>
+        <pre id="release-notes-body" class="notes-body"></pre>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="section">
+      <div class="section-head">
+        <span class="section-tag">FEATURES // 機能</span>
+        <h2>Built Fast, Styled Cute</h2>
+      </div>
+
+      <div class="features-grid">
+        <div class="feat-card hud-card">
+          <span class="feat-icon">◈</span>
+          <h3>Dedicated GPU Page</h3>
+          <p>Live NVIDIA metrics via NVML (runtime dlopen) plus AMD &amp; Intel DRM sysfs fallback with device switcher.</p>
+        </div>
+        <div class="feat-card hud-card">
+          <span class="feat-icon">✿</span>
+          <h3>16 Anime &amp; Neon Themes</h3>
+          <p>Switch live between Tokyo Night, Tokyo Night Storm, Sakura Anime, Cyberpunk Neo, Eva-01, Miku Cyber, Catppuccin, Dracula, Nord &amp; more.</p>
+        </div>
+        <div class="feat-card hud-card">
+          <span class="feat-icon">⚡</span>
+          <h3>9 Live Dashboard Pages</h3>
+          <p>Summary HUD gauges, CPU per-core grid, GPU, Memory (ZFS ARC-aware), Disks, Network, Thermals, Processes tree &amp; System info.</p>
+        </div>
+        <div class="feat-card hud-card">
+          <span class="feat-icon">🛡</span>
+          <h3>Zero Bloat &amp; Safe</h3>
+          <p>Pure C++11 core with 516 unit tests, no telemetry, no background daemons, no accounts, and MIT open source.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Open Source Section -->
+    <section id="opensource" class="section">
+      <div class="oss-card hud-card">
+        <div>
+          <span class="section-tag">OPEN SOURCE // オープンソース</span>
+          <h2>100% Free &amp; Open Source</h2>
+          <p>
+            Licensed under MIT. Inspect every line of code, build it yourself with GNU Make,
+            or contribute new themes and features on GitHub. Based on clean-room Linux collectors.
+          </p>
+          <div class="code-box">
+            <code>sudo apt install ./M4mbaTask_0.1.0_amd64.deb</code>
+          </div>
+        </div>
+        <div class="oss-actions">
+          <a href="https://github.com/0xM4mba/m4mbatask" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Star on GitHub ★</a>
+          <a href="https://github.com/0xM4mba/m4mbatask/issues" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Report an Issue</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>M4mbaTask · Made with ♡ by <strong>0xM4mba</strong> · MIT License</p>
+    <p class="footer-note">Zero tracking · Static HTTPS · Strict CSP · Live release feed via GitHub API</p>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

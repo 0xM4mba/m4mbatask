@@ -24,7 +24,7 @@ struct Settings {
 Settings parse_settings(const std::string& text);
 std::string serialize_settings(const Settings& s);
 
-// $XDG_CONFIG_HOME (or ~/.config) + "/evildojo-tmog/settings.conf".
+// $XDG_CONFIG_HOME (or ~/.config) + "/M4mbaTask/settings.conf".
 std::string settings_path();
 
 bool load_settings(Settings& out, const std::string& path);

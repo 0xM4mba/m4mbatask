@@ -1,4 +1,4 @@
-// evildojo-tmog -- reconstruction of Task Manager OG for one particular box.
+// M4mbaTask -- Linux system & process monitor.
 // Default mode launches the Qt 5.15 Widgets frontend; --snapshot keeps the
 // terminal dashboard, --self-test checks every collector live.
 
@@ -54,7 +54,7 @@ int snapshot() {
     tmog::CpuSample a = tmog::read_proc_stat();
     std::vector<tmog::ProcessInfo> procs_a = tmog::read_all_processes();
     if (!a.ok) {
-        std::fprintf(stderr, "evildojo-tmog: cannot read /proc/stat\n");
+        std::fprintf(stderr, "M4mbaTask: cannot read /proc/stat\n");
         return 1;
     }
     sleep_ms(250);
@@ -64,13 +64,13 @@ int snapshot() {
     tmog::ArcStats arc = tmog::read_arcstats();
     tmog::apply_zfs_arc(mem, arc);
     if (!b.ok || !mem.ok) {
-        std::fprintf(stderr, "evildojo-tmog: cannot read /proc\n");
+        std::fprintf(stderr, "M4mbaTask: cannot read /proc\n");
         return 1;
     }
 
     tmog::SystemInfo si = tmog::read_system_info();
     tmog::CpuInfo ci = tmog::read_cpuinfo();
-    std::printf("evildojo-tmog %s -- %s (%s, linux %s)\n", kVersion,
+    std::printf("M4mbaTask %s -- %s (%s, linux %s)\n", kVersion,
                 si.hostname.c_str(), si.distro.c_str(), si.kernel.c_str());
     if (ci.ok)
         std::printf("%s -- %d cores / %d logical processors / %d socket%s\n\n",
@@ -322,7 +322,7 @@ int main(int argc, char** argv) {
     bool smoke = false;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--version") == 0) {
-            std::printf("evildojo-tmog %s\n", kVersion);
+            std::printf("M4mbaTask %s\n", kVersion);
             return 0;
         }
         if (std::strcmp(argv[i], "--self-test") == 0)
@@ -333,7 +333,7 @@ int main(int argc, char** argv) {
             smoke = true;
             continue;
         }
-        std::fprintf(stderr, "usage: evildojo-tmog "
+        std::fprintf(stderr, "usage: M4mbaTask "
                              "[--version|--self-test|--snapshot|--smoke-gui]\n");
         return 2;
     }

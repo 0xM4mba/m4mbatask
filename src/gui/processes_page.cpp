@@ -163,7 +163,7 @@ void ProcessesPage::context_menu(const QPoint& pos) {
         void operator()(const QString& what, const tmog::ActionResult& r) {
             if (!r.ok)
                 QMessageBox::warning(
-                    parent, "evildojo-tmog",
+                    parent, "M4mbaTask",
                     QString("%1 failed: %2")
                         .arg(what)
                         .arg(QString::fromStdString(r.message)));

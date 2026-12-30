@@ -3,6 +3,7 @@
 #include "gui/app_settings.h"
 #include "gui/cpu_page.h"
 #include "gui/disk_page.h"
+#include "gui/gpu_page.h"
 #include "gui/memory_page.h"
 #include "gui/net_page.h"
 #include "gui/processes_page.h"
@@ -18,11 +19,15 @@
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QFile>
 #include <QFormLayout>
 #include <QHBoxLayout>
+#include <QIcon>
 #include <QLabel>
 #include <QListWidget>
 #include <QMenu>
+#include <QPainter>
+#include <QPixmap>
 #include <QPushButton>
 #include <QStackedWidget>
 #include <QStatusBar>
@@ -32,10 +37,114 @@
 
 namespace tmog_gui {
 
+namespace {
+
+QString find_app_icon_path() {
+    QString exe_dir = QCoreApplication::applicationDirPath();
+    const QString candidates[] = {
+        exe_dir + "/../share/icons/hicolor/256x256/apps/M4mbaTask.png",
+        exe_dir + "/packaging/M4mbaTask.png",
+        exe_dir + "/M4mbaTask.png",
+    };
+    for (size_t i = 0; i < sizeof candidates / sizeof candidates[0]; ++i) {
+        if (QFile::exists(candidates[i]))
+            return candidates[i];
+    }
+    return QString();
+}
+
+// Minimal anime/cyberpunk-inspired brand header painted with the app
+// logo and crisp theme-aware gradient accent lines.
+class BrandHeader : public QWidget {
+public:
+    explicit BrandHeader(const QString& icon_path, QWidget* parent = 0)
+        : QWidget(parent) {
+        setFixedHeight(74);
+        if (!icon_path.isEmpty())
+            logo_ = QPixmap(icon_path);
+    }
+
+protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setRenderHint(QPainter::SmoothPixmapTransform);
+        const Theme& t = theme();
+
+        p.fillRect(rect(), t.base);
+
+        // Top accent glow line
+        QLinearGradient grad(0, 0, width(), 0);
+        grad.setColorAt(0.0, t.accent);
+        grad.setColorAt(0.65, t.accent2);
+        grad.setColorAt(1.0, QColor(t.accent2.red(), t.accent2.green(),
+                                    t.accent2.blue(), 0));
+        p.fillRect(QRectF(0, 0, width(), 2.5), grad);
+
+        int text_x = 14;
+        if (!logo_.isNull()) {
+            const int sz = 44;
+            QRect icon_rect(10, (height() - sz) / 2 + 1, sz, sz);
+            p.drawPixmap(icon_rect,
+                         logo_.scaled(sz, sz, Qt::KeepAspectRatio,
+                                      Qt::SmoothTransformation));
+            text_x = 60;
+        }
+
+        // Main title
+        QFont f = font();
+        f.setBold(true);
+        f.setPointSize(11);
+        f.setLetterSpacing(QFont::AbsoluteSpacing, 0.5);
+        p.setFont(f);
+        p.setPen(t.accent);
+        p.drawText(QRect(text_x, 14, width() - text_x - 6, 20),
+                   Qt::AlignLeft | Qt::AlignVCenter, "M4mbaTask");
+
+        f.setPointSize(7);
+        f.setBold(false);
+        f.setLetterSpacing(QFont::AbsoluteSpacing, 1.0);
+        p.setFont(f);
+        p.setPen(t.text);
+        p.drawText(QRect(text_x, 34, width() - text_x - 6, 14),
+                   Qt::AlignLeft | Qt::AlignVCenter, "MONITOR // 01");
+
+        // Subtle anime katakana subtitle
+        f.setPointSize(6);
+        f.setLetterSpacing(QFont::AbsoluteSpacing, 0.2);
+        p.setFont(f);
+        p.setPen(t.muted);
+        p.drawText(QRect(text_x, 48, width() - text_x - 6, 14),
+                   Qt::AlignLeft | Qt::AlignVCenter,
+                   QString::fromUtf8("タスクマネージャー"));
+
+        // Bottom subtle divider
+        p.setPen(t.border);
+        p.drawLine(12, height() - 1, width() - 12, height() - 1);
+    }
+
+private:
+    QPixmap logo_;
+};
+
+} // namespace
+
 MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
     : QMainWindow(parent), smoke_ticks_(smoke_ticks), ticks_seen_(0) {
-    setWindowTitle("evildojo-tmog");
+    setWindowTitle("M4mbaTask");
     resize(1100, 720);
+
+    // Load bundled app logo (AppImage share dir, local packaging dir, or icon theme)
+    QString icon_path = find_app_icon_path();
+    {
+        QIcon icon;
+        if (!icon_path.isEmpty())
+            icon = QIcon(icon_path);
+        if (icon.isNull())
+            icon = QIcon::fromTheme("M4mbaTask");
+        if (!icon.isNull())
+            setWindowIcon(icon);
+    }
 
     sampler_ = new Sampler(this);
 
@@ -53,14 +162,17 @@ MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
     // sidebar: page list on top, Settings + Colors at the bottom (the
     // TMOG arrangement — no menubar)
     QWidget* side = new QWidget(central);
-    side->setFixedWidth(150);
+    side->setFixedWidth(180);
     QVBoxLayout* sidev = new QVBoxLayout(side);
     sidev->setContentsMargins(0, 0, 0, 0);
     sidev->setSpacing(0);
 
+    sidev->addWidget(new BrandHeader(icon_path, side));
+
     nav_ = new QListWidget(side);
     nav_->addItem("Summary");
     nav_->addItem("CPU");
+    nav_->addItem("GPU");
     nav_->addItem("Memory");
     nav_->addItem("Disks");
     nav_->addItem("Network");
@@ -69,8 +181,8 @@ MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
     nav_->addItem("System");
     sidev->addWidget(nav_, 1);
 
-    QPushButton* settings_btn = new QPushButton("Settings", side);
-    QPushButton* colors_btn = new QPushButton("Colors", side);
+    QPushButton* settings_btn = new QPushButton("⚙  Settings", side);
+    QPushButton* colors_btn = new QPushButton("◈  Themes", side);
     settings_btn->setFlat(true);
     colors_btn->setFlat(true);
     connect(settings_btn, &QPushButton::clicked, this,
@@ -84,6 +196,7 @@ MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
     pages_ = new QStackedWidget(central);
     pages_->addWidget(new SummaryPage(sampler_, pages_));
     pages_->addWidget(new CpuPage(sampler_, pages_));
+    pages_->addWidget(new GpuPage(sampler_, pages_));
     pages_->addWidget(new MemoryPage(sampler_, pages_));
     pages_->addWidget(new DiskPage(sampler_, pages_));
     pages_->addWidget(new NetPage(sampler_, pages_));
@@ -194,7 +307,7 @@ void MainWindow::on_sampled() {
 
 int run(int& argc, char** argv, bool smoke) {
     QApplication app(argc, argv);
-    set_theme(theme_from_slug(app_settings().get("theme", "dark")), app);
+    set_theme(theme_from_slug(app_settings().get("theme", "tokyo-night")), app);
     MainWindow window(smoke ? 3 : 0);
     window.show();
     int rc = app.exec();

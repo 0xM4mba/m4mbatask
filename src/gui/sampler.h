@@ -71,6 +71,11 @@ public:
     tmog::CpuInfo cpuinfo;
     tmog::SystemInfo sysinfo;
 
+    // GPU selector (NVML devices first; falls back to Linux DRM sysfs).
+    std::vector<std::string> gpu_names() const { return gpu_names_; }
+    int selected_gpu() const { return selected_gpu_; }
+    void set_selected_gpu(int index);
+
     // Refreshed every tick. mem already has reclaimable ZFS ARC folded
     // into available/cached (arc keeps the raw numbers for display).
     tmog::CpuFreq cpufreq;
@@ -82,7 +87,7 @@ public:
     tmog::Uptime uptime;
     double cpu_total_pct;
     double cpu_kernel_pct; // system+irq+softirq share (Summary overview)
-    tmog::GpuSample gpu;   // ok=false without the nvidia driver
+    tmog::GpuSample gpu;   // ok=false without a supported GPU driver
     std::vector<double> core_pcts;
     std::vector<tmog::ProcessRow> rows; // empty until the second tick
     std::vector<tmog::HwmonReading> sensors;
@@ -94,6 +99,9 @@ public:
     tmog::History cpu_total_history;
     tmog::History kernel_history;
     tmog::History mem_history;
+    tmog::History gpu_busy_history;
+    tmog::History gpu_vram_history;
+    tmog::History gpu_temp_history;
     tmog::History hottest_history;
     tmog::History cpu_temp_history; // falls back to hottest_c when the
                                     // box has no CPU sensor
@@ -110,10 +118,15 @@ private slots:
 private:
     void init_devices(const tmog::DiskSample& ds,
                       const tmog::NetDevSample& ns);
+    void init_gpus();
 
     QTimer timer_;
     QElapsedTimer elapsed_;
     tmog::Nvml nvml_;
+    std::vector<tmog::DrmGpuInfo> drm_gpus_;
+    std::vector<std::string> gpu_names_;
+    bool use_nvml_;
+    int selected_gpu_;
     bool has_prev_;
     tmog::CpuSample cpu_prev_;
     std::vector<tmog::ProcessInfo> procs_prev_;

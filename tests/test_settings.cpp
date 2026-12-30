@@ -53,7 +53,7 @@ void test_round_trip() {
 void test_file_round_trip() {
     FixtureFS fx;
     // parent dir does not exist yet: save must create it (one level)
-    std::string path = fx.root() + "/evildojo-tmog/settings.conf";
+    std::string path = fx.root() + "/M4mbaTask/settings.conf";
     tmog::Settings s;
     s.set("theme", "blue-phosphor");
     s.set_int("proc_sort", 3);

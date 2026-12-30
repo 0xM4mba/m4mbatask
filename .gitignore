@@ -7,5 +7,8 @@ summary.webp
 *.o
 *.d
 src/gui/moc_*.cpp
-evildojo-tmog
+M4mbaTask
 run-tests
+build/
+M4mbaTask-*.AppImage
+M4mbaTask_*.deb

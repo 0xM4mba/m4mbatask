@@ -61,7 +61,7 @@ Settings parse_settings(const std::string& text) {
 }
 
 std::string serialize_settings(const Settings& s) {
-    std::string out = "# evildojo-tmog settings\n";
+    std::string out = "# M4mbaTask settings\n";
     std::map<std::string, std::string>::const_iterator it;
     for (it = s.values.begin(); it != s.values.end(); ++it)
         out += it->first + "=" + it->second + "\n";
@@ -77,7 +77,7 @@ std::string settings_path() {
         const char* home = std::getenv("HOME");
         base = std::string(home && *home ? home : ".") + "/.config";
     }
-    return base + "/evildojo-tmog/settings.conf";
+    return base + "/M4mbaTask/settings.conf";
 }
 
 bool load_settings(Settings& out, const std::string& path) {

@@ -1,19 +1,12 @@
-# evildojo-tmog
+# M4mbaTask
 
-A from-scratch Linux reimplementation of Dave Plummer's **Task Manager
-OG**, built for boxes the official AppImage refuses to run on. The
-original 0.1.1 binary wants GLIBC 2.38 / GLIBCXX 3.4.31 (Ubuntu 24.04)
-and Qt 6.8; this project needs nothing newer than Debian 12's stock
-toolchain and Qt 5.15.
-
-This is a clean-room behavioral rebuild: no code or assets from the
-original were copied. The upstream AppImage was only inspected
-statically (strings, symbol tables, linked-library analysis) to learn
-*what* it shows, never *how*.
+A customized Linux system and process monitor built from
+[mikedesu/evildojo-tmog](https://github.com/mikedesu/evildojo-tmog) — a
+clean-room C++11 / Qt 5.15 Widgets reimplementation of **Task Manager OG**.
 
 ```
 make
-./evildojo-tmog
+./M4mbaTask
 ```
 
 ![evildojo-tmog Summary page: LED gauge cluster for CPU, clock, temperature and GPU, a dual-axis CPU overview graph, top processes by CPU, a full-width memory row, and mini panels for disks, network, energy, GPU and thermals](docs/screenshot-summary.png)
@@ -44,33 +37,35 @@ ZFS ARC, RTX 3060 read through NVML.</sub>
 - **ZFS-aware memory accounting**: reclaimable ARC (size − c_min) is
   counted as cache, matching what btop reports, instead of the kernel's
   MemAvailable which ignores ARC entirely.
-- Settings persist to `~/.config/evildojo-tmog/settings.conf` (plain
+- Settings persist to `~/.config/M4mbaTask/settings.conf` (plain
   key=value; theme, refresh rate, sort, view toggles).
 
 ## CLI
 
 ```
-./evildojo-tmog              # the GUI
-./evildojo-tmog --snapshot   # one-shot terminal dashboard
-./evildojo-tmog --self-test  # live sanity pass over every collector
-./evildojo-tmog --smoke-gui  # offscreen GUI check (CI-able)
-./evildojo-tmog --version
+./M4mbaTask              # the GUI
+./M4mbaTask --snapshot   # one-shot terminal dashboard
+./M4mbaTask --self-test  # live sanity pass over every collector
+./M4mbaTask --smoke-gui  # offscreen GUI check (CI-able)
+./M4mbaTask --version
 ```
 
 ## Building
 
-Requirements (Debian 12 names):
+Requirements:
 
-- `g++` with C++11 (gcc ≥ 4.8 era; built with 12.2) and GNU `make`
+- `g++` with C++11 and GNU `make`
 - `pkg-config`
-- `qtbase5-dev` (Qt 5 Widgets — the only library dependency)
+- Qt 5 Widgets development package:
+  - Fedora: `sudo dnf install qt5-qtbase-devel`
+  - Debian/Ubuntu: `sudo apt install qtbase5-dev`
 
 There is no cmake, qmake, autotools, or vendored code. The Makefile
 invokes `moc` directly via pkg-config's `host_bins`. Linux-only by
 design.
 
 ```
-make            # -> ./evildojo-tmog
+make            # -> ./M4mbaTask
 make test       # 499 fixture-based unit checks, no root, no Qt needed
 make clean
 ```
@@ -78,8 +73,8 @@ make clean
 Optional desktop entry:
 
 ```
-sed "s|@BINDIR@|$PWD|" packaging/evildojo-tmog.desktop \
-  > ~/.local/share/applications/evildojo-tmog.desktop
+sed "s|@BINDIR@|$PWD|" packaging/M4mbaTask.desktop \
+  > ~/.local/share/applications/M4mbaTask.desktop
 ```
 
 ## Design
