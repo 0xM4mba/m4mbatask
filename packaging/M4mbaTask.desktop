@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=M4mbaTask
+GenericName=Task Manager
+Comment=Process and system monitor (M4mbaTask)
+Exec=M4mbaTask
+Icon=M4mbaTask
+Terminal=false
+Categories=System;Monitor;
+Keywords=task;manager;process;cpu;gpu;memory;monitor;m4mba;

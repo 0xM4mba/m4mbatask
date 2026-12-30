@@ -1,0 +1,14 @@
+# Proprietary upstream assets -- never commit, never redistribute
+TMOG-Task-Manager-Linux-x86_64.AppImage
+squashfs-root/
+summary.webp
+
+# Build artifacts
+*.o
+*.d
+src/gui/moc_*.cpp
+M4mbaTask
+run-tests
+build/
+M4mbaTask-*.AppImage
+M4mbaTask_*.deb
