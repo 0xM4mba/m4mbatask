@@ -5,6 +5,8 @@
 
 class QLabel;
 class QListWidget;
+class QNetworkAccessManager;
+class QPushButton;
 class QStackedWidget;
 
 namespace tmog_gui {
@@ -20,6 +22,7 @@ public:
 
 private slots:
     void on_sampled();
+    void check_for_updates(bool silent = false);
 
 private:
     void pick_colors(QWidget* anchor); // theme popup above the button
@@ -29,6 +32,11 @@ private:
     QListWidget* nav_;
     QStackedWidget* pages_;
     QLabel* status_;
+    QPushButton* update_btn_;
+    QNetworkAccessManager* net_;
+    QString latest_tag_;
+    QString latest_url_;
+    QString latest_notes_;
     int smoke_ticks_;
     int ticks_seen_;
 };

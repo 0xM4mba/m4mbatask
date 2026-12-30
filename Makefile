@@ -8,9 +8,9 @@ CXX      ?= g++
 CXXFLAGS ?= -std=c++11 -Wall -Wextra -O2
 CPPFLAGS += -Isrc -Itests -MMD -MP
 
-# Qt 5 (Widgets) -- system packages only, headers need -fPIC on Debian/Fedora.
-QT_CFLAGS := $(shell pkg-config --cflags Qt5Widgets) -fPIC -I.
-QT_LIBS   := $(shell pkg-config --libs Qt5Widgets)
+# Qt 5 (Widgets + Network) -- system packages only, headers need -fPIC on Debian/Fedora.
+QT_CFLAGS := $(shell pkg-config --cflags Qt5Widgets Qt5Network) -fPIC -I.
+QT_LIBS   := $(shell pkg-config --libs Qt5Widgets Qt5Network)
 MOC       := $(shell pkg-config --variable=host_bins Qt5Core)/moc
 
 BIN     := M4mbaTask

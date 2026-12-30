@@ -17,20 +17,28 @@
 #include <QActionGroup>
 #include <QApplication>
 #include <QComboBox>
+#include <QDesktopServices>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFile>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QIcon>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLabel>
 #include <QListWidget>
 #include <QMenu>
+#include <QMessageBox>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
 #include <QPainter>
 #include <QPixmap>
 #include <QPushButton>
 #include <QStackedWidget>
 #include <QStatusBar>
+#include <QUrl>
 #include <QVBoxLayout>
 
 #include <cstdio>
@@ -38,6 +46,28 @@
 namespace tmog_gui {
 
 namespace {
+
+const char* const kAppVersion = "0.1.0";
+const char* const kReleasesApi =
+    "https://api.github.com/repos/0xM4mba/m4mbatask/releases/latest";
+const char* const kReleasesPrefix =
+    "https://github.com/0xM4mba/m4mbatask/releases";
+
+// Compare dotted numeric versions (strips optional leading 'v').
+int compare_versions(const QString& a_raw, const QString& b_raw) {
+    QString a = a_raw.startsWith('v') || a_raw.startsWith('V') ? a_raw.mid(1) : a_raw;
+    QString b = b_raw.startsWith('v') || b_raw.startsWith('V') ? b_raw.mid(1) : b_raw;
+    QStringList pa = a.split('.');
+    QStringList pb = b.split('.');
+    int n = pa.size() > pb.size() ? pa.size() : pb.size();
+    for (int i = 0; i < n; ++i) {
+        int va = i < pa.size() ? pa[i].toInt() : 0;
+        int vb = i < pb.size() ? pb[i].toInt() : 0;
+        if (va != vb)
+            return va < vb ? -1 : 1;
+    }
+    return 0;
+}
 
 QString find_app_icon_path() {
     QString exe_dir = QCoreApplication::applicationDirPath();
@@ -130,7 +160,7 @@ private:
 } // namespace
 
 MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
-    : QMainWindow(parent), smoke_ticks_(smoke_ticks), ticks_seen_(0) {
+    : QMainWindow(parent), net_(0), smoke_ticks_(smoke_ticks), ticks_seen_(0) {
     setWindowTitle("M4mbaTask");
     resize(1100, 720);
 
@@ -203,9 +233,38 @@ MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
     pages_->addWidget(new ThermalsPage(sampler_, pages_));
     pages_->addWidget(new ProcessesPage(sampler_, pages_));
     pages_->addWidget(new SystemPage(sampler_, pages_));
-    layout->addWidget(pages_, 1);
+
+    // Right column: compact top utility bar with Check for Updates + pages
+    QWidget* right = new QWidget(central);
+    QVBoxLayout* rightv = new QVBoxLayout(right);
+    rightv->setContentsMargins(0, 0, 0, 0);
+    rightv->setSpacing(0);
+
+    QWidget* topbar = new QWidget(right);
+    topbar->setFixedHeight(36);
+    QHBoxLayout* topbar_l = new QHBoxLayout(topbar);
+    topbar_l->setContentsMargins(14, 4, 14, 4);
+    topbar_l->setSpacing(8);
+
+    QLabel* ver_lbl = new QLabel(QString("M4mbaTask · v%1").arg(kAppVersion), topbar);
+    ver_lbl->setProperty("muted", true);
+    topbar_l->addWidget(ver_lbl);
+    topbar_l->addStretch(1);
+
+    update_btn_ = new QPushButton("⟳  Check for Updates", topbar);
+    update_btn_->setFlat(true);
+    update_btn_->setCursor(Qt::PointingHandCursor);
+    connect(update_btn_, &QPushButton::clicked, this,
+            [this]() { check_for_updates(false); });
+    topbar_l->addWidget(update_btn_);
+
+    rightv->addWidget(topbar);
+    rightv->addWidget(pages_, 1);
+    layout->addWidget(right, 1);
 
     setCentralWidget(central);
+
+    net_ = new QNetworkAccessManager(this);
 
     connect(nav_, &QListWidget::currentRowChanged, pages_,
             &QStackedWidget::setCurrentIndex);
@@ -216,6 +275,102 @@ MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
 
     connect(sampler_, &Sampler::sampled, this, &MainWindow::on_sampled);
     sampler_->start(static_cast<int>(saved_ms));
+
+    // Silent background update check on normal launch
+    if (smoke_ticks_ == 0)
+        check_for_updates(true);
+}
+
+void MainWindow::check_for_updates(bool silent) {
+    if (!net_)
+        return;
+
+    if (!silent) {
+        update_btn_->setEnabled(false);
+        update_btn_->setText("⟳  Checking...");
+    }
+
+    QUrl api_url(QString::fromLatin1(kReleasesApi));
+    QNetworkRequest req(api_url);
+    req.setRawHeader("Accept", "application/vnd.github+json");
+    req.setRawHeader("User-Agent", "M4mbaTask-Updater");
+
+    QNetworkReply* reply = net_->get(req);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, silent]() {
+        reply->deleteLater();
+        update_btn_->setEnabled(true);
+
+        if (reply->error() != QNetworkReply::NoError) {
+            update_btn_->setText("⟳  Check for Updates");
+            if (!silent) {
+                QMessageBox::information(
+                    this, "M4mbaTask Updates",
+                    "Could not reach GitHub Releases right now.\n\n"
+                    "You can check manually at:\n"
+                    "https://github.com/0xM4mba/m4mbatask/releases");
+            }
+            return;
+        }
+
+        QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
+        if (!doc.isObject()) {
+            update_btn_->setText("⟳  Check for Updates");
+            return;
+        }
+        QJsonObject obj = doc.object();
+        QString tag = obj.value("tag_name").toString().trimmed();
+        QString html_url = obj.value("html_url").toString().trimmed();
+        QString notes = obj.value("body").toString().trimmed();
+
+        if (tag.isEmpty() || !html_url.startsWith(kReleasesPrefix)) {
+            update_btn_->setText("⟳  Check for Updates");
+            if (!silent) {
+                QMessageBox::information(
+                    this, "M4mbaTask Updates",
+                    QString("You're on the latest version (v%1).").arg(kAppVersion));
+            }
+            return;
+        }
+
+        latest_tag_ = tag;
+        latest_url_ = html_url;
+        latest_notes_ = notes;
+
+        if (compare_versions(tag, kAppVersion) > 0) {
+            update_btn_->setText(QString("✦  Update Available (%1)").arg(tag));
+            const Theme& t = theme();
+            update_btn_->setStyleSheet(
+                QString("QPushButton { color: %1; font-weight: bold;"
+                        "  border: 1px solid %1; border-radius: 6px;"
+                        "  padding: 4px 10px; }")
+                    .arg(t.accent.name()));
+
+            if (!silent) {
+                QMessageBox box(this);
+                box.setWindowTitle("Update Available — M4mbaTask");
+                box.setText(QString("A new version of M4mbaTask is available: <b>%1</b><br>"
+                                    "Current version: v%2")
+                                .arg(tag.toHtmlEscaped())
+                                .arg(kAppVersion));
+                if (!notes.isEmpty())
+                    box.setInformativeText(notes.left(600));
+                QPushButton* dl =
+                    box.addButton("Open Download Page", QMessageBox::AcceptRole);
+                box.addButton("Later", QMessageBox::RejectRole);
+                box.exec();
+                if (box.clickedButton() == dl)
+                    QDesktopServices::openUrl(QUrl(html_url));
+            }
+        } else {
+            update_btn_->setText("⟳  Check for Updates");
+            update_btn_->setStyleSheet(QString());
+            if (!silent) {
+                QMessageBox::information(
+                    this, "M4mbaTask Updates",
+                    QString("M4mbaTask is up to date! (v%1)").arg(kAppVersion));
+            }
+        }
+    });
 }
 
 void MainWindow::pick_colors(QWidget* anchor) {

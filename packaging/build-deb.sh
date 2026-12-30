@@ -35,7 +35,7 @@ Section: utils
 Priority: optional
 Architecture: ${ARCH}
 Installed-Size: ${INSTALLED_SIZE}
-Depends: libqt5widgets5, libqt5gui5, libqt5core5a, libstdc++6, libc6
+Depends: libqt5widgets5, libqt5gui5, libqt5network5, libqt5core5a, libstdc++6, libc6
 Maintainer: m4mba
 Description: M4mbaTask system and process monitor
  A sleek Qt 5 Linux task manager with CPU, GPU (NVML/DRM), Memory,
