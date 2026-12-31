@@ -131,6 +131,10 @@
             } else if (asset.name.toLowerCase().endsWith(".deb") && dlDeb) {
               dlDeb.setAttribute("href", url);
               dlDeb.textContent = "Download " + tag + " .deb";
+              var installCmd = document.getElementById("install-cmd");
+              if (installCmd) {
+                installCmd.textContent = "sudo apt install ./" + asset.name;
+              }
             }
           }
         }
@@ -161,6 +165,22 @@
       });
   }
 
+  function initCopyButton() {
+    var btn = document.getElementById("copy-cmd-btn");
+    var cmd = document.getElementById("install-cmd");
+    if (!btn || !cmd) return;
+    btn.addEventListener("click", function () {
+      var text = cmd.textContent || "";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = "Copied ✓";
+          setTimeout(function () { btn.textContent = "Copy"; }, 1800);
+        }).catch(function () {});
+      }
+    });
+  }
+
   initTheme();
+  initCopyButton();
   fetchLatestRelease();
 })();

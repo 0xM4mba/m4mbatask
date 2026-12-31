@@ -17,15 +17,18 @@
 #include <QActionGroup>
 #include <QApplication>
 #include <QComboBox>
+#include <QDateTime>
 #include <QDesktopServices>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QDir>
 #include <QFile>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QKeySequence>
 #include <QLabel>
 #include <QListWidget>
 #include <QMenu>
@@ -36,18 +39,21 @@
 #include <QPainter>
 #include <QPixmap>
 #include <QPushButton>
+#include <QShortcut>
 #include <QStackedWidget>
 #include <QStatusBar>
+#include <QTextStream>
 #include <QUrl>
 #include <QVBoxLayout>
 
+#include <algorithm>
 #include <cstdio>
 
 namespace tmog_gui {
 
 namespace {
 
-const char* const kAppVersion = "0.1.0";
+const char* const kAppVersion = "0.2.0";
 const char* const kReleasesApi =
     "https://api.github.com/repos/0xM4mba/m4mbatask/releases/latest";
 const char* const kReleasesPrefix =
@@ -249,11 +255,25 @@ MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
     QLabel* ver_lbl = new QLabel(QString("M4mbaTask · v%1").arg(kAppVersion), topbar);
     ver_lbl->setProperty("muted", true);
     topbar_l->addWidget(ver_lbl);
+
+    alert_badge_ = new QLabel(topbar);
+    alert_badge_->hide();
+    topbar_l->addWidget(alert_badge_);
+
     topbar_l->addStretch(1);
+
+    export_btn_ = new QPushButton("📸  Export", topbar);
+    export_btn_->setFlat(true);
+    export_btn_->setCursor(Qt::PointingHandCursor);
+    export_btn_->setToolTip("Save system snapshot (Ctrl+E)");
+    connect(export_btn_, &QPushButton::clicked, this,
+            &MainWindow::export_snapshot);
+    topbar_l->addWidget(export_btn_);
 
     update_btn_ = new QPushButton("⟳  Check for Updates", topbar);
     update_btn_->setFlat(true);
     update_btn_->setCursor(Qt::PointingHandCursor);
+    update_btn_->setToolTip("Check GitHub Releases for updates (Ctrl+U)");
     connect(update_btn_, &QPushButton::clicked, this,
             [this]() { check_for_updates(false); });
     topbar_l->addWidget(update_btn_);
@@ -265,6 +285,20 @@ MainWindow::MainWindow(int smoke_ticks, QWidget* parent)
     setCentralWidget(central);
 
     net_ = new QNetworkAccessManager(this);
+
+    // Keyboard shortcuts: Ctrl+1..9 for pages, Ctrl+E export, Ctrl+U updates, Ctrl+, settings
+    for (int i = 0; i < pages_->count() && i < 9; ++i) {
+        QShortcut* sc = new QShortcut(QKeySequence(QString("Ctrl+%1").arg(i + 1)), this);
+        connect(sc, &QShortcut::activated, this, [this, i]() {
+            nav_->setCurrentRow(i);
+        });
+    }
+    connect(new QShortcut(QKeySequence("Ctrl+E"), this), &QShortcut::activated,
+            this, &MainWindow::export_snapshot);
+    connect(new QShortcut(QKeySequence("Ctrl+U"), this), &QShortcut::activated,
+            this, [this]() { check_for_updates(false); });
+    connect(new QShortcut(QKeySequence("Ctrl+,"), this), &QShortcut::activated,
+            this, [this]() { open_settings(); });
 
     connect(nav_, &QListWidget::currentRowChanged, pages_,
             &QStackedWidget::setCurrentIndex);
@@ -435,6 +469,95 @@ void MainWindow::open_settings() {
     save_app_settings();
 }
 
+void MainWindow::update_alert_badge() {
+    QStringList alerts;
+    if (sampler_->cpu_total_pct >= 90.0)
+        alerts << QString("CPU %1%").arg(sampler_->cpu_total_pct, 0, 'f', 0);
+    if (sampler_->mem.ok && tmog::mem_used_pct(sampler_->mem) >= 90.0)
+        alerts << QString("RAM %1%").arg(tmog::mem_used_pct(sampler_->mem), 0, 'f', 0);
+    double temp = sampler_->cpu_temp.ok ? sampler_->cpu_temp.value_c : sampler_->hottest_c;
+    if (temp >= 85.0)
+        alerts << QString("TEMP %1°C").arg(temp, 0, 'f', 0);
+
+    if (alerts.isEmpty()) {
+        alert_badge_->hide();
+        return;
+    }
+    alert_badge_->setText("⚠ " + alerts.join(" · "));
+    alert_badge_->setStyleSheet(
+        "background: rgba(255, 85, 114, 0.2); color: #ff7a93;"
+        "border: 1px solid #ff7a93; border-radius: 6px;"
+        "padding: 2px 8px; font-weight: bold; font-size: 11px;");
+    alert_badge_->show();
+}
+
+void MainWindow::export_snapshot() {
+    QString ts = QDateTime::currentDateTime().toString("yyyyMMdd-HHmmss");
+    QString path = QDir::homePath() + "/M4mbaTask-snapshot-" + ts + ".txt";
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        QMessageBox::warning(this, "Export Snapshot",
+                             "Could not write snapshot to:\n" + path);
+        return;
+    }
+
+    QTextStream out(&f);
+    out << "M4mbaTask v" << kAppVersion << " System Snapshot\n";
+    out << "Generated: " << QDateTime::currentDateTime().toString(Qt::ISODate) << "\n";
+    out << "Host: " << QString::fromStdString(sampler_->sysinfo.hostname)
+        << " (" << QString::fromStdString(sampler_->sysinfo.distro)
+        << ", linux " << QString::fromStdString(sampler_->sysinfo.kernel) << ")\n\n";
+
+    out << "CPU: " << QString::number(sampler_->cpu_total_pct, 'f', 1) << "%\n";
+    if (sampler_->cpuinfo.ok)
+        out << "CPU Model: " << QString::fromStdString(sampler_->cpuinfo.model_name)
+            << " (" << sampler_->cpuinfo.physical_cores << "c/"
+            << sampler_->cpuinfo.logical_cpus << "t)\n";
+    if (sampler_->cpu_temp.ok)
+        out << "CPU Temp: " << QString::number(sampler_->cpu_temp.value_c, 'f', 1) << " C\n";
+
+    if (sampler_->mem.ok) {
+        out << "Memory: " << QString::number(tmog::mem_used_pct(sampler_->mem), 'f', 1)
+            << "% used (" << (sampler_->mem.total_kib / 1024) << " MiB total)\n";
+    }
+    if (sampler_->gpu.ok) {
+        out << "GPU: " << QString::fromStdString(sampler_->gpu.name)
+            << " [" << QString::fromStdString(sampler_->gpu.source) << "]"
+            << " — " << QString::number(sampler_->gpu.busy_pct, 'f', 1) << "% busy"
+            << ", VRAM " << QString::number(sampler_->gpu.vram_pct, 'f', 1) << "%";
+        if (sampler_->gpu.temp_c > 0)
+            out << ", " << QString::number(sampler_->gpu.temp_c, 'f', 0) << " C";
+        if (sampler_->gpu.power_w > 0)
+            out << ", " << QString::number(sampler_->gpu.power_w, 'f', 1) << " W";
+        out << "\n";
+    }
+    if (sampler_->load.ok) {
+        out << "Load Avg: " << sampler_->load.one << " "
+            << sampler_->load.five << " " << sampler_->load.fifteen << "\n";
+    }
+
+    if (!sampler_->rows.empty()) {
+        std::vector<tmog::ProcessRow> sorted = sampler_->rows;
+        std::sort(sorted.begin(), sorted.end(),
+                  [](const tmog::ProcessRow& a, const tmog::ProcessRow& b) {
+                      return a.cpu_pct > b.cpu_pct;
+                  });
+        out << "\nTop 15 Processes by CPU:\n";
+        size_t limit = sorted.size() < 15 ? sorted.size() : 15;
+        for (size_t i = 0; i < limit; ++i) {
+            const tmog::ProcessRow& r = sorted[i];
+            out << "  PID " << r.pid << "  "
+                << QString::number(r.cpu_pct, 'f', 1) << "% CPU  "
+                << (r.rss_bytes / (1024ULL * 1024ULL)) << " MiB  "
+                << QString::fromStdString(r.name) << "\n";
+        }
+    }
+    f.close();
+
+    QMessageBox::information(this, "Export Snapshot",
+                             "Snapshot saved to:\n" + path);
+}
+
 void MainWindow::on_sampled() {
     QString s;
     if (!sampler_->rows.empty())
@@ -449,6 +572,7 @@ void MainWindow::on_sampled() {
                  .arg((up % 3600) / 60, 2, 10, QChar('0'));
     }
     status_->setText(s);
+    update_alert_badge();
 
     if (smoke_ticks_ > 0) {
         ++ticks_seen_;

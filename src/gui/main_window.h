@@ -23,15 +23,19 @@ public:
 private slots:
     void on_sampled();
     void check_for_updates(bool silent = false);
+    void export_snapshot();
 
 private:
     void pick_colors(QWidget* anchor); // theme popup above the button
     void open_settings();              // modal dialog, same persisted keys
+    void update_alert_badge();
 
     Sampler* sampler_;
     QListWidget* nav_;
     QStackedWidget* pages_;
     QLabel* status_;
+    QLabel* alert_badge_;
+    QPushButton* export_btn_;
     QPushButton* update_btn_;
     QNetworkAccessManager* net_;
     QString latest_tag_;
